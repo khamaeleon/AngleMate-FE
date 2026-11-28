@@ -18,6 +18,7 @@ import type { Category, Template, Vec } from '../core/types';
 import { availablePresets, formatZoom, nearestPreset, toRaw, zoomScale } from '../core/zoom';
 import { GuideCanvas } from '../overlay/GuideCanvas';
 import { TEMPLATES } from '../templates';
+import { useTemplates } from '../templates/useTemplates';
 import { ExampleControls } from '../ui/ExampleControls';
 import { InfoSheet } from '../ui/InfoSheet';
 import { TemplateCarousel } from '../ui/TemplateCarousel';
@@ -46,7 +47,12 @@ export function CameraScreen() {
   const camera = useRef<CameraRef>(null);
   const isActive = useIsAppActive();
 
+  const templates = useTemplates();
   const [template, setTemplate] = useState<Template>(TEMPLATES[0]);
+  // 서버 목록으로 바뀌면 선택은 id 로 유지 (없어졌으면 첫 번째로)
+  useEffect(() => {
+    setTemplate((cur) => templates.find((t) => t.id === cur.id) ?? templates[0]);
+  }, [templates]);
   const [category, setCategory] = useState<Category | 'all'>('all');
   const [aspect, setAspect] = useState<AspectKey>('3:4');
   const [zoom, setZoom] = useState(1);
@@ -233,7 +239,7 @@ export function CameraScreen() {
           onOpacity={setExampleOpacity}
         />
         <TemplateCarousel
-          templates={TEMPLATES}
+          templates={templates}
           selectedId={template.id}
           category={category}
           onCategory={setCategory}
