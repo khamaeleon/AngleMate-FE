@@ -1,0 +1,17 @@
+{
+  "name": "anglemate",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "bootstrap": "sh scripts/bootstrap.sh",
+    "start": "expo start --dev-client",
+    "ios": "expo run:ios",
+    "android": "expo run:android",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test \".test-dist/**/*.test.js\""
+  },
+  "dependencies": {
+    "expo": "~58.0.0"
+  }
+}

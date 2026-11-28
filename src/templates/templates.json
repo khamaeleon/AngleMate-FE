@@ -1,0 +1,228 @@
+[
+  {
+    "id": "thirds",
+    "version": 1,
+    "name": { "ko": "3분할", "en": "Thirds" },
+    "category": "basic",
+    "recommendedZoom": 1,
+    "shapes": [{ "type": "grid", "rows": 3, "cols": 3 }],
+    "tip": { "ko": "주인공을 선이 만나는 네 점 중 하나에 두세요. 정중앙만 피해도 사진이 달라져요." },
+    "examples": [],
+    "premium": false
+  },
+  {
+    "id": "two_thirds",
+    "version": 1,
+    "name": { "ko": "2/3", "en": "2/3" },
+    "category": "basic",
+    "recommendedZoom": 1,
+    "shapes": [
+      { "type": "grid", "rows": 3, "cols": 3 },
+      { "type": "line", "from": [0, 0.3333], "to": [1, 0.3333], "style": "solid", "emphasis": true }
+    ],
+    "tip": { "ko": "수평선(하늘과 땅의 경계)을 위쪽 선에 맞추면 땅이 2/3, 하늘을 강조하려면 폰을 내려 아래쪽 선에 맞추세요." },
+    "examples": [],
+    "premium": false
+  },
+  {
+    "id": "center",
+    "version": 1,
+    "name": { "ko": "center", "en": "Center" },
+    "category": "basic",
+    "recommendedZoom": 2,
+    "shapes": [
+      { "type": "grid", "rows": 3, "cols": 3 },
+      { "type": "circle", "center": [0.5, 0.5], "r": 0.3, "style": "dashed" },
+      { "type": "point", "center": [0.5, 0.5], "r": 0.04, "style": "solid", "target": true }
+    ],
+    "tip": { "ko": "대칭인 피사체(라떼아트, 접시)는 원 안에 꽉 차게 정중앙에. 주변 여백을 균일하게 두세요." },
+    "examples": [],
+    "premium": false
+  },
+  {
+    "id": "one_point",
+    "version": 1,
+    "name": { "ko": "1 point", "en": "1 point" },
+    "category": "cafe",
+    "recommendedZoom": 2,
+    "shapes": [
+      { "type": "grid", "rows": 3, "cols": 3 },
+      { "type": "point", "center": [0.6667, 0.3333], "r": 0.17, "style": "dashed", "role": "main", "target": true }
+    ],
+    "tip": { "ko": "컵 하나를 오른쪽 위 교차점 원에 맞추고, 나머지 공간은 테이블과 그림자로 비워두세요." },
+    "examples": [],
+    "premium": false
+  },
+  {
+    "id": "two_point",
+    "version": 1,
+    "name": { "ko": "2 point", "en": "2 point" },
+    "category": "cafe",
+    "recommendedZoom": 2,
+    "shapes": [
+      { "type": "grid", "rows": 3, "cols": 3 },
+      { "type": "point", "center": [0.3333, 0.6667], "r": 0.14, "style": "dashed", "role": "main", "target": true },
+      { "type": "point", "center": [0.6667, 0.3333], "r": 0.11, "style": "dashed", "role": "sub" },
+      { "type": "arrow", "from": [0.42, 0.58], "to": [0.6, 0.4], "style": "dashed" }
+    ],
+    "tip": { "ko": "디저트는 왼쪽 아래, 음료는 오른쪽 위 교차점에. 시선이 대각선으로 흐르게 만드세요." },
+    "examples": [],
+    "premium": false
+  },
+  {
+    "id": "triangle",
+    "version": 1,
+    "name": { "ko": "triangle", "en": "Triangle" },
+    "category": "cafe",
+    "recommendedZoom": 2,
+    "shapes": [
+      { "type": "grid", "rows": 3, "cols": 3 },
+      { "type": "point", "center": [0.62, 0.3], "r": 0.1, "style": "dashed", "role": "main", "target": true },
+      { "type": "point", "center": [0.25, 0.68], "r": 0.12, "style": "dashed", "role": "sub" },
+      { "type": "point", "center": [0.76, 0.62], "r": 0.1, "style": "dashed", "role": "sub" },
+      { "type": "polygon", "points": [[0.62, 0.3], [0.25, 0.68], [0.76, 0.62]], "style": "dashed" }
+    ],
+    "tip": { "ko": "세 가지 소품(컵, 디저트, 소품)을 삼각형 꼭짓점에. 가장 큰 것을 아래쪽에 두면 안정적이에요." },
+    "examples": [],
+    "premium": false
+  },
+  {
+    "id": "top_tri",
+    "version": 1,
+    "name": { "ko": "top tri", "en": "Top triangle" },
+    "category": "cafe",
+    "recommendedZoom": 1,
+    "shapes": [
+      { "type": "point", "center": [0.5, 0.26], "r": 0.13, "style": "dashed", "role": "main", "target": true },
+      { "type": "point", "center": [0.27, 0.68], "r": 0.13, "style": "dashed", "role": "sub" },
+      { "type": "point", "center": [0.73, 0.68], "r": 0.13, "style": "dashed", "role": "sub" },
+      { "type": "polygon", "points": [[0.5, 0.26], [0.27, 0.68], [0.73, 0.68]], "style": "dashed" }
+    ],
+    "tip": { "ko": "폰을 테이블과 수평으로 들고 위에서 내려다보며 찍어요(항공샷). 세 접시를 원에 하나씩." },
+    "examples": [],
+    "premium": false
+  },
+  {
+    "id": "top_food",
+    "version": 1,
+    "name": { "ko": "top food", "en": "Top food" },
+    "category": "cafe",
+    "recommendedZoom": 1,
+    "shapes": [
+      { "type": "circle", "center": [0.5, 0.5], "r": 0.36, "style": "dashed" },
+      { "type": "point", "center": [0.5, 0.5], "r": 0.04, "style": "solid", "target": true }
+    ],
+    "tip": { "ko": "위에서 수직으로 내려다보고 접시를 원에 맞추세요. 접시 바깥 여백이 사방으로 비슷해야 깔끔해요." },
+    "examples": [],
+    "premium": false
+  },
+  {
+    "id": "l_line",
+    "version": 1,
+    "name": { "ko": "L line", "en": "L line" },
+    "category": "cafe",
+    "recommendedZoom": 2,
+    "shapes": [
+      { "type": "grid", "rows": 3, "cols": 3 },
+      { "type": "polygon", "points": [[0.66, 0.18], [0.66, 0.72], [0.22, 0.72]], "style": "dashed", "closed": false },
+      { "type": "point", "center": [0.66, 0.33], "r": 0.1, "style": "dashed", "role": "main", "target": true },
+      { "type": "point", "center": [0.33, 0.72], "r": 0.13, "style": "dashed", "role": "sub" }
+    ],
+    "tip": { "ko": "키 큰 음료는 오른쪽 세로선 위, 낮은 디저트는 아래 가로선 왼쪽에. 두 물체가 L자를 그리게 하세요." },
+    "examples": [],
+    "premium": false
+  },
+  {
+    "id": "rectangle",
+    "version": 1,
+    "name": { "ko": "rectangle", "en": "Rectangle" },
+    "category": "cafe",
+    "recommendedZoom": 1,
+    "shapes": [
+      { "type": "grid", "rows": 3, "cols": 3 },
+      { "type": "polygon", "points": [[0.3333, 0.3333], [0.6667, 0.3333], [0.6667, 0.6667], [0.3333, 0.6667]], "style": "dashed" },
+      { "type": "point", "center": [0.3333, 0.3333], "r": 0.09, "style": "dashed", "role": "main", "target": true },
+      { "type": "point", "center": [0.6667, 0.3333], "r": 0.09, "style": "dashed", "role": "sub" },
+      { "type": "point", "center": [0.6667, 0.6667], "r": 0.09, "style": "dashed", "role": "sub" },
+      { "type": "point", "center": [0.3333, 0.6667], "r": 0.09, "style": "dashed", "role": "sub" }
+    ],
+    "tip": { "ko": "네 개의 메뉴를 교차점 네 곳에 하나씩. 여러 명이 함께 시킨 테이블 사진에 좋아요." },
+    "examples": [],
+    "premium": false
+  },
+  {
+    "id": "t_line",
+    "version": 1,
+    "name": { "ko": "T line", "en": "T line" },
+    "category": "portrait",
+    "recommendedZoom": 2,
+    "shapes": [
+      { "type": "grid", "rows": 3, "cols": 3 },
+      { "type": "line", "from": [0, 0.3333], "to": [1, 0.3333], "style": "solid", "emphasis": true },
+      { "type": "line", "from": [0.5, 0.3333], "to": [0.5, 0.38], "style": "solid" },
+      { "type": "roundRect", "rect": [0.38, 0.38, 0.24, 0.56], "style": "solid", "target": true }
+    ],
+    "tip": { "ko": "수평선(강, 바다, 다리)을 위쪽 선에 맞추고 인물은 가운데 박스 안에. 머리가 수평선 바로 아래 오면 T자가 완성돼요." },
+    "examples": [],
+    "premium": false
+  },
+  {
+    "id": "portrait_full",
+    "version": 1,
+    "name": { "ko": "전신", "en": "Full body" },
+    "category": "portrait",
+    "recommendedZoom": 1,
+    "shapes": [
+      { "type": "grid", "rows": 3, "cols": 3 },
+      { "type": "roundRect", "rect": [0.3, 0.14, 0.4, 0.76], "style": "dashed", "target": true },
+      { "type": "line", "from": [0.15, 0.9], "to": [0.85, 0.9], "style": "solid", "emphasis": true }
+    ],
+    "tip": { "ko": "폰을 무릎 높이로 낮추고 발끝을 아래 굵은 선에 맞추세요. 다리가 길어 보여요." },
+    "examples": [],
+    "premium": false
+  },
+  {
+    "id": "half_body",
+    "version": 1,
+    "name": { "ko": "반신", "en": "Half body" },
+    "category": "portrait",
+    "recommendedZoom": 2,
+    "shapes": [
+      { "type": "grid", "rows": 3, "cols": 3 },
+      { "type": "point", "center": [0.5, 0.3333], "r": 0.12, "style": "dashed", "role": "main", "target": true },
+      { "type": "line", "from": [0.22, 0.54], "to": [0.78, 0.54], "style": "dashed" }
+    ],
+    "tip": { "ko": "얼굴은 위쪽 가로선 원에, 어깨는 점선에. 머리 위 여백은 손가락 한두 마디만 남기세요." },
+    "examples": [],
+    "premium": false
+  },
+  {
+    "id": "frame",
+    "version": 1,
+    "name": { "ko": "프레임", "en": "Frame" },
+    "category": "landscape",
+    "recommendedZoom": 1,
+    "shapes": [
+      { "type": "roundRect", "rect": [0.1, 0.12, 0.8, 0.76], "style": "solid" },
+      { "type": "point", "center": [0.5, 0.5], "r": 0.08, "style": "dashed", "role": "main", "target": true }
+    ],
+    "tip": { "ko": "문, 창문, 나뭇가지 같은 '틀'을 바깥 박스에 맞추고 주인공을 그 안 가운데에 두세요." },
+    "examples": [],
+    "premium": false
+  },
+  {
+    "id": "leading_line",
+    "version": 1,
+    "name": { "ko": "리딩 라인", "en": "Leading line" },
+    "category": "landscape",
+    "recommendedZoom": 0.5,
+    "shapes": [
+      { "type": "arrow", "from": [0.08, 0.98], "to": [0.44, 0.42], "style": "dashed" },
+      { "type": "arrow", "from": [0.92, 0.98], "to": [0.56, 0.42], "style": "dashed" },
+      { "type": "point", "center": [0.5, 0.3333], "r": 0.07, "style": "dashed", "role": "main", "target": true }
+    ],
+    "tip": { "ko": "길, 난간, 철길처럼 뻗어 나가는 선이 화살표를 따라 주인공으로 모이게 찍으세요." },
+    "examples": [],
+    "premium": false
+  }
+]

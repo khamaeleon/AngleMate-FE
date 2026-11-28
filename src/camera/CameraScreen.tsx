@@ -1,0 +1,294 @@
+import * as Haptics from 'expo-haptics';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Alert,
+  Animated,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+  type GestureResponderEvent,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Camera, useCameraDevice, useCameraPermission, usePhotoOutput, type CameraRef } from 'react-native-vision-camera';
+import { ASPECTS, fitAspect, nextAspect, type AspectKey } from '../core/frame';
+import type { Category, Template, Vec } from '../core/types';
+import { availablePresets, formatZoom, nearestPreset, toRaw, zoomScale } from '../core/zoom';
+import { GuideCanvas } from '../overlay/GuideCanvas';
+import { TEMPLATES } from '../templates';
+import { ExampleControls } from '../ui/ExampleControls';
+import { InfoSheet } from '../ui/InfoSheet';
+import { TemplateCarousel } from '../ui/TemplateCarousel';
+import { Toast } from '../ui/Toast';
+import { ZoomBar } from '../ui/ZoomBar';
+import { colors } from '../ui/theme';
+import { PhotoPermissionError, saveCapturedPhoto } from './capture';
+import { useIsAppActive } from './useIsAppActive';
+
+type Position = 'back' | 'front';
+
+// 초광각·광각·망원을 묶은 가상 디바이스를 요청해야 배율 전환 시 렌즈가 자동으로 바뀐다.
+const BACK_LENSES = { physicalDevices: ['ultra-wide-angle', 'wide-angle', 'telephoto'] } as const;
+
+export function CameraScreen() {
+  const insets = useSafeAreaInsets();
+  const { width: screenW } = useWindowDimensions();
+  // 프리뷰 영역 = 센서 원본 비율(3:4). 사진 프레임과 프리뷰가 1:1로 대응한다.
+  const camW = screenW;
+  const camH = Math.round((screenW * 4) / 3);
+
+  const [position, setPosition] = useState<Position>('back');
+  const device = useCameraDevice(position, position === 'back' ? BACK_LENSES : undefined);
+  const { hasPermission, requestPermission } = useCameraPermission();
+  const photoOutput = usePhotoOutput();
+  const camera = useRef<CameraRef>(null);
+  const isActive = useIsAppActive();
+
+  const [template, setTemplate] = useState<Template>(TEMPLATES[0]);
+  const [category, setCategory] = useState<Category | 'all'>('all');
+  const [aspect, setAspect] = useState<AspectKey>('3:4');
+  const [zoom, setZoom] = useState(1);
+  const [scale, setScale] = useState(1);
+  const [toast, setToast] = useState<{ msg: string | null; n: number }>({ msg: null, n: 0 });
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [exampleIndex, setExampleIndex] = useState<number | null>(null);
+  const [exampleOpacity, setExampleOpacity] = useState(0.5);
+  const [focus, setFocus] = useState<Vec | null>(null);
+  const [busy, setBusy] = useState(false);
+  const flash = useRef(new Animated.Value(0)).current;
+  const focusTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (!hasPermission) requestPermission();
+  }, [hasPermission, requestPermission]);
+
+  useEffect(() => () => {
+    if (focusTimer.current) clearTimeout(focusTimer.current);
+  }, []);
+
+  const minRaw = device?.minZoom ?? 1;
+  const maxRaw = device?.maxZoom ?? 1;
+  const presets = useMemo(() => availablePresets(minRaw, maxRaw, scale), [minRaw, maxRaw, scale]);
+  const rawZoom = toRaw(zoom, scale, minRaw, maxRaw);
+  const frame = useMemo(() => fitAspect({ width: camW, height: camH }, ASPECTS[aspect]), [camW, camH, aspect]);
+
+  const showToast = (msg: string) => setToast((t) => ({ msg, n: t.n + 1 }));
+
+  // raw zoom ↔ 표시 배율 비율은 디바이스마다 다르므로 세션이 구성된 뒤 컨트롤러에서 읽는다.
+  const onConfigured = useCallback(() => {
+    const c = camera.current?.controller;
+    setScale(zoomScale(c?.zoom, c?.displayableZoomFactor));
+  }, []);
+
+  const selectTemplate = (t: Template) => {
+    setTemplate(t);
+    setExampleIndex(null);
+    Haptics.selectionAsync();
+    if (position !== 'back') return;
+    const z = nearestPreset(t.recommendedZoom, presets);
+    setZoom(z);
+    showToast(`${t.name.ko} 구도의 추천 배율(${formatZoom(z)})을 적용했어요`);
+  };
+
+  const flip = () => {
+    setPosition((p) => (p === 'back' ? 'front' : 'back'));
+    setZoom(1);
+    setScale(1);
+  };
+
+  const onTapPreview = (e: GestureResponderEvent) => {
+    const { locationX: x, locationY: y } = e.nativeEvent;
+    setFocus({ x, y });
+    camera.current?.focusTo({ x, y }).catch(() => {});
+    if (focusTimer.current) clearTimeout(focusTimer.current);
+    focusTimer.current = setTimeout(() => setFocus(null), 900);
+  };
+
+  const capture = async () => {
+    if (busy) return;
+    setBusy(true);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    flash.setValue(1);
+    Animated.timing(flash, { toValue: 0, duration: 250, useNativeDriver: true }).start();
+    try {
+      const { filePath } = await photoOutput.capturePhotoToFile({}, {});
+      await saveCapturedPhoto(filePath, aspect);
+      showToast('앨범에 저장했어요');
+    } catch (e) {
+      if (e instanceof PhotoPermissionError) {
+        Alert.alert('사진 저장 권한이 필요해요', '설정에서 AngleMate의 사진 접근을 허용해 주세요.');
+      } else {
+        showToast('촬영에 실패했어요. 다시 시도해 주세요');
+        if (__DEV__) console.warn('[capture]', e);
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!hasPermission) {
+    return (
+      <View style={[styles.center, { paddingTop: insets.top }]}>
+        <Text style={styles.permTitle}>카메라 권한이 필요해요</Text>
+        <Text style={styles.permBody}>구도 가이드를 카메라 화면 위에 보여주려면 카메라 접근을 허용해 주세요.</Text>
+        <Pressable style={styles.permBtn} onPress={requestPermission}>
+          <Text style={styles.permBtnTxt}>권한 허용하기</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  const exampleUri = exampleIndex !== null ? template.examples[exampleIndex] : undefined;
+
+  return (
+    <View style={[styles.root, { paddingTop: insets.top }]}>
+      <View style={{ width: camW, height: camH, overflow: 'hidden' }}>
+        {device ? (
+          <Camera
+            ref={camera}
+            style={StyleSheet.absoluteFill}
+            isActive={isActive && !infoOpen}
+            device={device}
+            outputs={[photoOutput]}
+            zoom={rawZoom}
+            onConfigured={onConfigured}
+          />
+        ) : (
+          <View style={[StyleSheet.absoluteFill, styles.noDevice]}>
+            <Text style={styles.permBody}>카메라를 찾을 수 없어요</Text>
+          </View>
+        )}
+
+        <Pressable style={StyleSheet.absoluteFill} onPress={onTapPreview} />
+
+        {/* 선택한 비율 바깥은 어둡게 */}
+        {frame.y > 0 ? (
+          <>
+            <View pointerEvents="none" style={[styles.mask, { top: 0, left: 0, right: 0, height: frame.y }]} />
+            <View pointerEvents="none" style={[styles.mask, { bottom: 0, left: 0, right: 0, height: frame.y }]} />
+          </>
+        ) : null}
+        {frame.x > 0 ? (
+          <>
+            <View pointerEvents="none" style={[styles.mask, { top: 0, bottom: 0, left: 0, width: frame.x }]} />
+            <View pointerEvents="none" style={[styles.mask, { top: 0, bottom: 0, right: 0, width: frame.x }]} />
+          </>
+        ) : null}
+
+        {exampleUri ? (
+          <Image
+            source={{ uri: exampleUri }}
+            resizeMode="cover"
+            style={{
+              position: 'absolute',
+              left: frame.x,
+              top: frame.y,
+              width: frame.width,
+              height: frame.height,
+              opacity: exampleOpacity,
+              pointerEvents: 'none',
+            }}
+          />
+        ) : null}
+
+        <View pointerEvents="none" style={{ position: 'absolute', left: frame.x, top: frame.y }}>
+          <GuideCanvas shapes={template.shapes} width={frame.width} height={frame.height} />
+        </View>
+
+        {focus ? <View pointerEvents="none" style={[styles.focus, { left: focus.x - 36, top: focus.y - 36 }]} /> : null}
+
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#fff', opacity: flash }]} />
+
+        <View style={styles.topBar}>
+          <Pressable onPress={() => setAspect(nextAspect(aspect))} style={styles.topBtn} accessibilityLabel="비율 변경">
+            <Text style={styles.topTxt}>{aspect}</Text>
+          </Pressable>
+          <View style={styles.topRight}>
+            <Pressable onPress={() => setInfoOpen(true)} style={styles.topBtn} accessibilityLabel="구도 설명">
+              <Text style={styles.topTxt}>ⓘ</Text>
+            </Pressable>
+            <Pressable onPress={flip} style={styles.topBtn} accessibilityLabel="카메라 전환">
+              <Text style={styles.topTxt}>⟲</Text>
+            </Pressable>
+          </View>
+        </View>
+
+        {position === 'back' ? (
+          <View style={styles.zoomWrap}>
+            <ZoomBar presets={presets} value={zoom} recommended={nearestPreset(template.recommendedZoom, presets)} onChange={setZoom} />
+          </View>
+        ) : null}
+
+        <Toast message={toast.msg} nonce={toast.n} />
+      </View>
+
+      <View style={[styles.controls, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+        <ExampleControls
+          count={template.examples.length}
+          index={exampleIndex}
+          opacity={exampleOpacity}
+          onIndex={setExampleIndex}
+          onOpacity={setExampleOpacity}
+        />
+        <TemplateCarousel
+          templates={TEMPLATES}
+          selectedId={template.id}
+          category={category}
+          onCategory={setCategory}
+          onSelect={selectTemplate}
+        />
+        <Pressable onPress={capture} disabled={busy || !device} style={styles.shutterOuter} accessibilityLabel="촬영">
+          <View style={[styles.shutterInner, busy && { opacity: 0.5 }]} />
+        </Pressable>
+      </View>
+
+      <InfoSheet template={template} visible={infoOpen} onClose={() => setInfoOpen(false)} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
+  center: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: 32 },
+  permTitle: { color: colors.text, fontSize: 20, fontWeight: '700' },
+  permBody: { color: colors.textDim, fontSize: 14, textAlign: 'center', marginTop: 8, lineHeight: 20 },
+  permBtn: { marginTop: 24, paddingHorizontal: 24, height: 48, borderRadius: 12, backgroundColor: colors.accent, justifyContent: 'center' },
+  permBtnTxt: { color: '#000', fontWeight: '700', fontSize: 15 },
+  topBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 8,
+  },
+  topRight: { flexDirection: 'row' },
+  topBtn: { minWidth: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  topTxt: {
+    color: colors.text,
+    fontSize: 18,
+    fontWeight: '600',
+    textShadowColor: 'rgba(0,0,0,0.6)',
+    textShadowRadius: 4,
+  },
+  noDevice: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
+  mask: { position: 'absolute', backgroundColor: colors.mask },
+  focus: { position: 'absolute', width: 72, height: 72, borderWidth: 1.5, borderColor: colors.accent },
+  zoomWrap: { position: 'absolute', left: 0, right: 0, bottom: 16 },
+  controls: { flex: 1, justifyContent: 'space-evenly', paddingTop: 8 },
+  shutterOuter: {
+    alignSelf: 'center',
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    borderWidth: 4,
+    borderColor: colors.text,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shutterInner: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.text },
+});

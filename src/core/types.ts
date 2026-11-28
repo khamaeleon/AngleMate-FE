@@ -1,0 +1,50 @@
+// 구도 템플릿 데이터 모델.
+// 모든 좌표는 "저장되는 사진 프레임" 기준 0~1 정규화 값이다 (원점 = 좌상단, 세로 촬영 기준).
+// 길이(r, radius)는 프레임 "너비" 대비 비율이다.
+
+export type Point = [number, number];
+
+export type StrokeStyle = 'solid' | 'dashed';
+
+export type Shape =
+  | { type: 'grid'; rows: number; cols: number }
+  | {
+      type: 'point';
+      center: Point;
+      r: number;
+      style: StrokeStyle;
+      role?: 'main' | 'sub';
+      /** 2단계 실시간 피드백에서 피사체를 맞출 목표 지점 */
+      target?: boolean;
+    }
+  | { type: 'circle'; center: Point; r: number; style: StrokeStyle }
+  | { type: 'line'; from: Point; to: Point; style: StrokeStyle; emphasis?: boolean }
+  | { type: 'arrow'; from: Point; to: Point; style: StrokeStyle }
+  | {
+      type: 'roundRect';
+      /** [x, y, width, height] */
+      rect: [number, number, number, number];
+      style: StrokeStyle;
+      target?: boolean;
+    }
+  | { type: 'polygon'; points: Point[]; style: StrokeStyle; closed?: boolean };
+
+export type Category = 'basic' | 'cafe' | 'portrait' | 'landscape';
+
+export type Template = {
+  id: string;
+  version: number;
+  name: { ko: string; en: string };
+  category: Category;
+  /** 사용자에게 보이는 배율 (0.5x, 1x, 2x ...) */
+  recommendedZoom: number;
+  shapes: Shape[];
+  tip: { ko: string; en?: string };
+  /** 예시 사진 URL (원격). 비어 있으면 예시 오버레이를 숨긴다 */
+  examples: string[];
+  premium: boolean;
+};
+
+export type Size = { width: number; height: number };
+export type Rect = { x: number; y: number; width: number; height: number };
+export type Vec = { x: number; y: number };

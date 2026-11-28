@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "AngleMate",
+    "slug": "anglemate",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "anglemate",
+    "ios": {
+      "bundleIdentifier": "com.adpilot.anglemate",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "구도 가이드를 카메라 화면 위에 보여주고 사진을 찍기 위해 카메라를 사용해요.",
+        "NSPhotoLibraryAddUsageDescription": "촬영한 사진을 앨범에 저장하기 위해 사진 접근 권한이 필요해요."
+      }
+    },
+    "android": {
+      "package": "com.adpilot.anglemate",
+      "permissions": ["android.permission.CAMERA"]
+    },
+    "plugins": [
+      [
+        "expo-media-library",
+        {
+          "savePhotosPermission": "촬영한 사진을 앨범에 저장하기 위해 사진 접근 권한이 필요해요."
+        }
+      ]
+    ]
+  }
+}
