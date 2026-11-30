@@ -10,7 +10,7 @@ npx expo install \
   expo-dev-client expo-status-bar expo-haptics \
   expo-media-library expo-image-manipulator \
   react-native-safe-area-context \
-  @shopify/react-native-skia
+  @shopify/react-native-skia @expo/vector-icons
 
 # VisionCamera v5 와 필수 peer (Nitro Modules)
 npm install react-native-vision-camera react-native-nitro-modules react-native-nitro-image

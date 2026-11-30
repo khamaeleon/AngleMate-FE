@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -310,10 +311,10 @@ export function CameraScreen() {
           </Pressable>
           <View style={styles.topRight}>
             <Pressable onPress={() => setInfoOpen(true)} style={styles.topBtn} accessibilityLabel="구도 설명">
-              <Text style={[styles.topTxt, styles.topIcon]}>ⓘ</Text>
+              <Ionicons name="information-circle-outline" size={30} color={colors.text} style={styles.topIcon} />
             </Pressable>
             <Pressable onPress={flip} style={styles.topBtn} accessibilityLabel="카메라 전환">
-              <Text style={[styles.topTxt, styles.topIcon]}>⟲</Text>
+              <Ionicons name="camera-reverse-outline" size={30} color={colors.text} style={styles.topIcon} />
             </Pressable>
           </View>
         </View>
@@ -370,7 +371,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   topRight: { flexDirection: 'row' },
-  topIcon: { fontSize: 30, lineHeight: 34 },
+  topIcon: { textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
   topBtn: { minWidth: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
   topTxt: {
     color: colors.text,
