@@ -11,12 +11,21 @@
       "supportsTablet": false,
       "infoPlist": {
         "NSCameraUsageDescription": "구도 가이드를 카메라 화면 위에 보여주고 사진을 찍기 위해 카메라를 사용해요.",
-        "NSPhotoLibraryAddUsageDescription": "촬영한 사진을 앨범에 저장하기 위해 사진 접근 권한이 필요해요."
+        "NSPhotoLibraryAddUsageDescription": "촬영한 사진을 앨범에 저장하기 위해 사진 접근 권한이 필요해요.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
       "package": "com.adpilot.anglemate",
-      "permissions": ["android.permission.CAMERA"]
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO"
+      ]
     },
     "plugins": [
       [
@@ -24,7 +33,13 @@
         {
           "savePhotosPermission": "촬영한 사진을 앨범에 저장하기 위해 사진 접근 권한이 필요해요."
         }
-      ]
-    ]
+      ],
+      "expo-status-bar"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d0151ed1-9767-4132-bb6a-3dbd5489c148"
+      }
+    }
   }
 }
