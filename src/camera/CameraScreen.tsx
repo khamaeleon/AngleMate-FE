@@ -24,6 +24,7 @@ import { GuideCanvas } from '../overlay/GuideCanvas';
 import { TEMPLATES } from '../templates';
 import { useTemplates } from '../templates/useTemplates';
 import { ExampleControls } from '../ui/ExampleControls';
+import { exampleSources } from '../templates/exampleSources';
 import { InfoSheet } from '../ui/InfoSheet';
 import { TemplateCarousel } from '../ui/TemplateCarousel';
 import { Toast } from '../ui/Toast';
@@ -208,7 +209,8 @@ export function CameraScreen() {
     );
   }
 
-  const exampleUri = exampleIndex !== null ? template.examples[exampleIndex] : undefined;
+  const examples = exampleSources(template);
+  const exampleSource = exampleIndex !== null ? examples[exampleIndex] : undefined;
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
@@ -247,9 +249,9 @@ export function CameraScreen() {
           </>
         ) : null}
 
-        {exampleUri ? (
+        {exampleSource ? (
           <Image
-            source={{ uri: exampleUri }}
+            source={exampleSource}
             resizeMode="cover"
             style={{
               position: 'absolute',
@@ -326,7 +328,7 @@ export function CameraScreen() {
 
       <View style={[styles.controls, { paddingBottom: Math.max(insets.bottom, 12) }]}>
         <ExampleControls
-          count={template.examples.length}
+          count={examples.length}
           index={exampleIndex}
           opacity={exampleOpacity}
           onIndex={setExampleIndex}
