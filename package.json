@@ -12,6 +12,7 @@
     "test": "tsc -p tsconfig.test.json && node --test \".test-dist/**/*.test.js\""
   },
   "dependencies": {
+    "@expo/vector-icons": "^15.0.2",
     "@shopify/react-native-skia": "2.14.0",
     "expo": "~58.1.0",
     "expo-dev-client": "~58.0.22",
