@@ -12,6 +12,17 @@ export type Primitive =
   | { kind: 'poly'; pts: Vec[]; closed: boolean; dashed: boolean; weight: Weight }
   | { kind: 'rrect'; rect: Rect; radius: number; dashed: boolean; weight: Weight };
 
+/**
+ * 꼭짓점 목록 → SVG 경로 문자열 ("M x y L x y ... Z").
+ * Skia 의 Path 빌더 API 는 버전마다 바뀌므로, 모든 버전이 받는 SVG 문자열로 그린다.
+ */
+export function svgPath(pts: Vec[], closed: boolean): string {
+  if (pts.length === 0) return '';
+  const r = (n: number) => Math.round(n * 100) / 100;
+  const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${r(p.x)} ${r(p.y)}`).join(' ');
+  return closed ? `${d} Z` : d;
+}
+
 /** 화살표 머리 두 끝점 (to 에서 뒤로 len 만큼, ±angle) */
 export function arrowHead(from: Vec, to: Vec, len: number, angle = Math.PI / 7): [Vec, Vec] {
   const theta = Math.atan2(to.y - from.y, to.x - from.x);

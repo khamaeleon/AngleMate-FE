@@ -1,6 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { arrowHead, layoutShapes } from '../layout';
+import { arrowHead, layoutShapes, svgPath } from '../layout';
+
+test('svgPath builds an SVG path string, closing only when asked', () => {
+  const pts = [{ x: 0, y: 0 }, { x: 10.123, y: 5 }, { x: 3, y: 8 }];
+  assert.equal(svgPath(pts, true), 'M0 0 L10.12 5 L3 8 Z');
+  assert.equal(svgPath(pts, false), 'M0 0 L10.12 5 L3 8');
+  assert.equal(svgPath([], true), '');
+});
 
 const frame = { x: 0, y: 0, width: 300, height: 400 };
 const close = (a: number, b: number) => Math.abs(a - b) < 1e-6;

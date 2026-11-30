@@ -1,8 +1,8 @@
-import { Canvas, Circle, DashPathEffect, Line, Path, RoundedRect, Skia, vec } from '@shopify/react-native-skia';
+import { Canvas, Circle, DashPathEffect, Line, Path, RoundedRect, vec } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
 import { View } from 'react-native';
-import { layoutShapes, type Primitive, type Weight } from '../core/layout';
-import type { Shape, Vec } from '../core/types';
+import { layoutShapes, svgPath, type Primitive, type Weight } from '../core/layout';
+import type { Shape } from '../core/types';
 import { colors } from '../ui/theme';
 
 type Props = {
@@ -16,13 +16,6 @@ type Props = {
 
 const STROKE: Record<Weight, number> = { grid: 1, normal: 1.75, strong: 2.5 };
 const OPACITY: Record<Weight, number> = { grid: 0.45, normal: 0.95, strong: 1 };
-
-function polyPath(pts: Vec[], closed: boolean) {
-  const path = Skia.Path.Make();
-  pts.forEach((p, i) => (i === 0 ? path.moveTo(p.x, p.y) : path.lineTo(p.x, p.y)));
-  if (closed) path.close();
-  return path;
-}
 
 /** 템플릿 도형을 프리뷰 위에 그린다. 저장되는 사진에는 들어가지 않는다(별도 레이어). */
 export function GuideCanvas({ shapes, width, height, scale = 1, color = colors.guide }: Props) {
@@ -59,7 +52,7 @@ export function GuideCanvas({ shapes, width, height, scale = 1, color = colors.g
         );
       case 'poly':
         return (
-          <Path key={key} path={polyPath(p.pts, p.closed)} {...paint}>
+          <Path key={key} path={svgPath(p.pts, p.closed)} {...paint}>
             {dash}
           </Path>
         );
