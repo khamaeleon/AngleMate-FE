@@ -15,8 +15,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Camera, useCameraDevice, useCameraPermission, usePhotoOutput, type CameraRef } from 'react-native-vision-camera';
 import { ASPECTS, fitAspect, nextAspect, type AspectKey } from '../core/frame';
 import type { Category, Template, Vec } from '../core/types';
+import type { Box } from '../core/accuracy';
 import { isTransientCameraError } from '../core/cameraErrors';
 import { availablePresets, formatZoom, nearestPreset, toRaw, zoomScale } from '../core/zoom';
+import { useTargetFeedback } from '../feedback/useTargetFeedback';
 import { GuideCanvas } from '../overlay/GuideCanvas';
 import { TEMPLATES } from '../templates';
 import { useTemplates } from '../templates/useTemplates';
@@ -113,8 +115,40 @@ export function CameraScreen() {
     setScale(1);
   };
 
+  // ── 실시간 구도 피드백 ──
+  const feedback = useTargetFeedback(template, ASPECTS[aspect]);
+
+  // 개발 모드 시뮬레이터: 프리뷰를 길게 누르면 가짜 피사체가 생기고, 탭하면 그 위치로 옮겨진다.
+  // 네이티브 검출기 없이 색 전환·진동을 확인하기 위한 것 (다시 길게 누르면 꺼짐).
+  const [simBox, setSimBox] = useState<Box | null>(null);
+  const boxAt = (x: number, y: number): Box => {
+    const width = 0.2;
+    const height = (0.2 * frame.width) / frame.height;
+    return { x: (x - frame.x) / frame.width - width / 2, y: (y - frame.y) / frame.height - height / 2, width, height };
+  };
+  const onLongPressPreview = (e: GestureResponderEvent) => {
+    if (!__DEV__) return;
+    const { locationX: x, locationY: y } = e.nativeEvent;
+    setSimBox((b) => (b ? null : boxAt(x, y)));
+  };
+  const { report } = feedback;
+  useEffect(() => {
+    if (!simBox) return;
+    const id = setInterval(() => report(simBox), 150);
+    return () => {
+      clearInterval(id);
+      report(null);
+      report(null);
+      report(null);
+    };
+  }, [simBox, report]);
+
   const onTapPreview = (e: GestureResponderEvent) => {
     const { locationX: x, locationY: y } = e.nativeEvent;
+    if (simBox) {
+      setSimBox(boxAt(x, y));
+      return;
+    }
     setFocus({ x, y });
     camera.current?.focusTo({ x, y }).catch(() => {});
     if (focusTimer.current) clearTimeout(focusTimer.current);
@@ -178,7 +212,7 @@ export function CameraScreen() {
           </View>
         )}
 
-        <Pressable style={StyleSheet.absoluteFill} onPress={onTapPreview} />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onTapPreview} onLongPress={onLongPressPreview} delayLongPress={400} />
 
         {/* 선택한 비율 바깥은 어둡게 */}
         {frame.y > 0 ? (
@@ -211,10 +245,25 @@ export function CameraScreen() {
         ) : null}
 
         <View pointerEvents="none" style={{ position: 'absolute', left: frame.x, top: frame.y }}>
-          <GuideCanvas shapes={template.shapes} width={frame.width} height={frame.height} />
+          <GuideCanvas shapes={template.shapes} width={frame.width} height={frame.height} highlight={feedback.highlight} />
         </View>
 
         {focus ? <View pointerEvents="none" style={[styles.focus, { left: focus.x - 36, top: focus.y - 36 }]} /> : null}
+
+        {simBox ? (
+          <View
+            pointerEvents="none"
+            style={[
+              styles.simBox,
+              {
+                left: frame.x + simBox.x * frame.width,
+                top: frame.y + simBox.y * frame.height,
+                width: simBox.width * frame.width,
+                height: simBox.height * frame.height,
+              },
+            ]}
+          />
+        ) : null}
 
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#fff', opacity: flash }]} />
 
@@ -295,6 +344,7 @@ const styles = StyleSheet.create({
   noDevice: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
   mask: { position: 'absolute', backgroundColor: colors.mask },
   focus: { position: 'absolute', width: 72, height: 72, borderWidth: 1.5, borderColor: colors.accent },
+  simBox: { position: 'absolute', borderWidth: 2, borderStyle: 'dashed', borderColor: '#FF2D95', borderRadius: 6 },
   zoomWrap: { position: 'absolute', left: 0, right: 0, bottom: 16 },
   controls: { flex: 1, justifyContent: 'space-evenly', paddingTop: 8 },
   shutterOuter: {

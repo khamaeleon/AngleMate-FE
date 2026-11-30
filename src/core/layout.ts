@@ -6,11 +6,15 @@ import type { Rect, Shape, Vec } from './types';
 
 export type Weight = 'grid' | 'normal' | 'strong';
 
-export type Primitive =
+export type Primitive = (
   | { kind: 'line'; a: Vec; b: Vec; dashed: boolean; weight: Weight }
   | { kind: 'circle'; c: Vec; r: number; dashed: boolean; weight: Weight }
   | { kind: 'poly'; pts: Vec[]; closed: boolean; dashed: boolean; weight: Weight }
-  | { kind: 'rrect'; rect: Rect; radius: number; dashed: boolean; weight: Weight };
+  | { kind: 'rrect'; rect: Rect; radius: number; dashed: boolean; weight: Weight }
+) & {
+  /** 이 그리기 명령을 만든 템플릿 도형의 index (피드백 색칠 대상 찾기용) */
+  src?: number;
+};
 
 /**
  * 꼭짓점 목록 → SVG 경로 문자열 ("M x y L x y ... Z").
@@ -37,7 +41,8 @@ export function arrowHead(from: Vec, to: Vec, len: number, angle = Math.PI / 7):
 export function layoutShapes(shapes: Shape[], frame: Rect): Primitive[] {
   const out: Primitive[] = [];
   const unit = frame.width;
-  for (const s of shapes) {
+  shapes.forEach((s, index) => {
+    const start = out.length;
     switch (s.type) {
       case 'grid': {
         for (let i = 1; i < s.cols; i++) {
@@ -101,6 +106,7 @@ export function layoutShapes(shapes: Shape[], frame: Rect): Primitive[] {
         });
         break;
     }
-  }
+    for (let k = start; k < out.length; k++) out[k].src = index;
+  });
   return out;
 }

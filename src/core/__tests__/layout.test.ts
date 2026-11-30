@@ -52,3 +52,14 @@ test('roundRect maps x,y,w,h into pixels', () => {
   assert.ok(close(r.rect.x, 120) && close(r.rect.y, 152) && close(r.rect.width, 60) && close(r.rect.height, 200));
   assert.equal(r.weight, 'strong');
 });
+
+test('each primitive remembers which template shape it came from', () => {
+  const p = layoutShapes(
+    [
+      { type: 'grid', rows: 3, cols: 3 },
+      { type: 'arrow', from: [0, 0], to: [1, 1], style: 'solid' },
+    ],
+    frame,
+  );
+  assert.deepEqual(p.map((x) => x.src), [0, 0, 0, 0, 1, 1]);
+});

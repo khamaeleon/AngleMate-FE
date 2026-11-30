@@ -12,23 +12,27 @@ type Props = {
   /** 썸네일처럼 작게 그릴 때 선 두께·점선 간격 배율 */
   scale?: number;
   color?: string;
+  /** 실시간 피드백: 이 index 의 템플릿 도형을 이 색으로 굵게 그린다 */
+  highlight?: { index: number; color: string };
 };
 
 const STROKE: Record<Weight, number> = { grid: 1, normal: 1.75, strong: 2.5 };
 const OPACITY: Record<Weight, number> = { grid: 0.45, normal: 0.95, strong: 1 };
 
 /** 템플릿 도형을 프리뷰 위에 그린다. 저장되는 사진에는 들어가지 않는다(별도 레이어). */
-export function GuideCanvas({ shapes, width, height, scale = 1, color = colors.guide }: Props) {
+export function GuideCanvas({ shapes, width, height, scale = 1, color = colors.guide, highlight }: Props) {
   const prims = useMemo(() => layoutShapes(shapes, { x: 0, y: 0, width, height }), [shapes, width, height]);
 
   const render = (p: Primitive, key: number) => {
+    const litColor = highlight && p.src === highlight.index ? highlight.color : undefined;
+    const lit = litColor !== undefined;
     const paint = {
       style: 'stroke' as const,
-      strokeWidth: STROKE[p.weight] * scale,
+      strokeWidth: (lit ? 4 : STROKE[p.weight]) * scale,
       strokeCap: 'round' as const,
       strokeJoin: 'round' as const,
-      color,
-      opacity: OPACITY[p.weight],
+      color: litColor ?? color,
+      opacity: lit ? 1 : OPACITY[p.weight],
     };
     const dash = p.dashed ? <DashPathEffect intervals={[8 * scale, 6 * scale]} /> : null;
     switch (p.kind) {
