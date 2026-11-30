@@ -310,10 +310,10 @@ export function CameraScreen() {
           </Pressable>
           <View style={styles.topRight}>
             <Pressable onPress={() => setInfoOpen(true)} style={styles.topBtn} accessibilityLabel="구도 설명">
-              <Text style={styles.topTxt}>ⓘ</Text>
+              <Text style={[styles.topTxt, styles.topIcon]}>ⓘ</Text>
             </Pressable>
             <Pressable onPress={flip} style={styles.topBtn} accessibilityLabel="카메라 전환">
-              <Text style={styles.topTxt}>⟲</Text>
+              <Text style={[styles.topTxt, styles.topIcon]}>⟲</Text>
             </Pressable>
           </View>
         </View>
@@ -370,11 +370,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   topRight: { flexDirection: 'row' },
-  topBtn: { minWidth: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  topIcon: { fontSize: 30, lineHeight: 34 },
+  topBtn: { minWidth: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
   topTxt: {
     color: colors.text,
-    fontSize: 18,
-    fontWeight: '600',
+    fontSize: 20,
+    fontWeight: '700',
     textShadowColor: 'rgba(0,0,0,0.6)',
     textShadowRadius: 4,
   },
