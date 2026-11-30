@@ -56,7 +56,7 @@ src/
 아래 항목은 클라우드 환경에서 패키지 설치 없이 작성되어 실기기에서 확인이 필요하다.
 
 - [ ] `npm run typecheck` 통과. VisionCamera v5 API 이름이 다르면 여기서 잡힌다:
-      `onConfigured`, `CameraRef.controller.zoom / displayableZoomFactor`, `CameraRef.focusTo`, `photoOutput.capturePhotoToFile`
+      `onStarted`, `onError`, `CameraRef.controller.zoom / displayableZoomFactor`, `CameraRef.focusTo`, `photoOutput.capturePhotoToFile`
 - [ ] 배율 버튼 0.5x / 1x / 2x / 3x 가 실제 렌즈 배율과 일치 (iPhone 프로 모델은 0.5x = 초광각)
 - [ ] 구도 선택 시 추천 배율 자동 적용 + 토스트
 - [ ] 1:1, 9:16 촬영 결과물이 프리뷰에서 밝게 보이던 영역과 일치 (EXIF 회전 포함)

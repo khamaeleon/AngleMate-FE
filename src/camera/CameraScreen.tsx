@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Camera, useCameraDevice, useCameraPermission, usePhotoOutput, type CameraRef } from 'react-native-vision-camera';
 import { ASPECTS, fitAspect, nextAspect, type AspectKey } from '../core/frame';
 import type { Category, Template, Vec } from '../core/types';
+import { isTransientCameraError } from '../core/cameraErrors';
 import { availablePresets, formatZoom, nearestPreset, toRaw, zoomScale } from '../core/zoom';
 import { GuideCanvas } from '../overlay/GuideCanvas';
 import { TEMPLATES } from '../templates';
@@ -82,10 +83,18 @@ export function CameraScreen() {
 
   const showToast = (msg: string) => setToast((t) => ({ msg, n: t.n + 1 }));
 
-  // raw zoom ↔ 표시 배율 비율은 디바이스마다 다르므로 세션이 구성된 뒤 컨트롤러에서 읽는다.
-  const onConfigured = useCallback(() => {
+  // controller 는 onStarted 이후에만 생긴다. raw zoom ↔ 표시 배율 비율도 그때 읽는다.
+  // 카메라가 돌기 전에 zoom 을 보내면 Android 에서 취소되므로, 시작된 뒤에만 zoom 을 넘긴다.
+  const [started, setStarted] = useState(false);
+  const onStarted = useCallback(() => {
     const c = camera.current?.controller;
     setScale(zoomScale(c?.zoom, c?.displayableZoomFactor));
+    setStarted(true);
+  }, []);
+  const onStopped = useCallback(() => setStarted(false), []);
+  const onCameraError = useCallback((e: Error) => {
+    if (isTransientCameraError(e)) return;
+    if (__DEV__) console.warn('[camera]', e);
   }, []);
 
   const selectTemplate = (t: Template) => {
@@ -155,11 +164,13 @@ export function CameraScreen() {
           <Camera
             ref={camera}
             style={StyleSheet.absoluteFill}
-            isActive={isActive && !infoOpen}
+            isActive={isActive}
             device={device}
             outputs={[photoOutput]}
-            zoom={rawZoom}
-            onConfigured={onConfigured}
+            zoom={started ? rawZoom : undefined}
+            onStarted={onStarted}
+            onStopped={onStopped}
+            onError={onCameraError}
           />
         ) : (
           <View style={[StyleSheet.absoluteFill, styles.noDevice]}>
