@@ -12,7 +12,18 @@
     ],
     "androidCxxLibName": "NitroAnglemateDetector"
   },
-  "autolinking": {},
+  "autolinking": {
+    "SubjectDetector": {
+      "ios": {
+        "language": "swift",
+        "implementationClassName": "HybridSubjectDetector"
+      },
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridSubjectDetector"
+      }
+    }
+  },
   "ignorePaths": [
     "**/node_modules"
   ]

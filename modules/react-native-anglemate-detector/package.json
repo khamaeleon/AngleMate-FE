@@ -1,7 +1,7 @@
 {
   "name": "react-native-anglemate-detector",
   "version": "0.0.1",
-  "description": "react-native-anglemate-detector",
+  "description": "AngleMate: on-device subject detection Frame Processor plugin (VisionCamera v5)",
   "main": "lib/index",
   "module": "lib/index",
   "types": "lib/index.d.ts",
@@ -64,12 +64,14 @@
     "react": "19.3.0",
     "react-native": "0.88.0",
     "react-native-nitro-modules": "*",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "react-native-vision-camera": "*"
   },
   "peerDependencies": {
     "react": "*",
     "react-native": "*",
-    "react-native-nitro-modules": "*"
+    "react-native-nitro-modules": "*",
+    "react-native-vision-camera": "*"
   },
   "peerDependenciesMeta": {
     "react-native-nitro-modules": {

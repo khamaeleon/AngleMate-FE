@@ -138,4 +138,12 @@ dependencies {
 
   // Add a dependency on NitroModules
   implementation project(":react-native-nitro-modules")
+
+  // VisionCamera v5 (Frame / NativeFrame 타입)
+  implementation project(":react-native-vision-camera")
+
+  // 온디바이스 사물 검출 (가장 눈에 띄는 사물 1개, 스트림 모드)
+  implementation "com.google.mlkit:object-detection:17.0.2"
+  // ImageProxy 타입용. 실제 CameraX 는 VisionCamera 가 넣는 버전을 그대로 쓴다
+  compileOnly "androidx.camera:camera-core:1.4.2"
 }

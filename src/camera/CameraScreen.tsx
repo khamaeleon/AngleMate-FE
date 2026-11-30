@@ -18,6 +18,7 @@ import type { Category, Template, Vec } from '../core/types';
 import type { Box } from '../core/accuracy';
 import { isTransientCameraError } from '../core/cameraErrors';
 import { availablePresets, formatZoom, nearestPreset, toRaw, zoomScale } from '../core/zoom';
+import { useSubjectDetection } from '../feedback/useSubjectDetection';
 import { useTargetFeedback } from '../feedback/useTargetFeedback';
 import { GuideCanvas } from '../overlay/GuideCanvas';
 import { TEMPLATES } from '../templates';
@@ -132,6 +133,24 @@ export function CameraScreen() {
     setSimBox((b) => (b ? null : boxAt(x, y)));
   };
   const { report } = feedback;
+
+  // 실제 사물 검출 (네이티브 모듈). 시뮬레이터가 켜져 있으면 그쪽을 우선한다.
+  const simOn = useRef(false);
+  simOn.current = simBox !== null;
+  const [detectedBox, setDetectedBox] = useState<Box | null>(null);
+  const onDetected = useCallback(
+    (box: Box | null) => {
+      if (simOn.current) return;
+      setDetectedBox(box);
+      report(box);
+    },
+    [report],
+  );
+  const detectionOutput = useSubjectDetection(ASPECTS[aspect], position === 'front', onDetected);
+  const outputs = useMemo(
+    () => (detectionOutput ? [photoOutput, detectionOutput] : [photoOutput]),
+    [photoOutput, detectionOutput],
+  );
   useEffect(() => {
     if (!simBox) return;
     const id = setInterval(() => report(simBox), 150);
@@ -200,7 +219,7 @@ export function CameraScreen() {
             style={StyleSheet.absoluteFill}
             isActive={isActive}
             device={device}
-            outputs={[photoOutput]}
+            outputs={outputs}
             zoom={started ? rawZoom : undefined}
             onStarted={onStarted}
             onStopped={onStopped}
@@ -249,6 +268,21 @@ export function CameraScreen() {
         </View>
 
         {focus ? <View pointerEvents="none" style={[styles.focus, { left: focus.x - 36, top: focus.y - 36 }]} /> : null}
+
+        {__DEV__ && detectedBox && !simBox ? (
+          <View
+            pointerEvents="none"
+            style={[
+              styles.detectedBox,
+              {
+                left: frame.x + detectedBox.x * frame.width,
+                top: frame.y + detectedBox.y * frame.height,
+                width: detectedBox.width * frame.width,
+                height: detectedBox.height * frame.height,
+              },
+            ]}
+          />
+        ) : null}
 
         {simBox ? (
           <View
@@ -344,6 +378,7 @@ const styles = StyleSheet.create({
   noDevice: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
   mask: { position: 'absolute', backgroundColor: colors.mask },
   focus: { position: 'absolute', width: 72, height: 72, borderWidth: 1.5, borderColor: colors.accent },
+  detectedBox: { position: 'absolute', borderWidth: 1, borderColor: '#00E5FF', borderRadius: 4 },
   simBox: { position: 'absolute', borderWidth: 2, borderStyle: 'dashed', borderColor: '#FF2D95', borderRadius: 6 },
   zoomWrap: { position: 'absolute', left: 0, right: 0, bottom: 16 },
   controls: { flex: 1, justifyContent: 'space-evenly', paddingTop: 8 },
