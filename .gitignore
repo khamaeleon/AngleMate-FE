@@ -3,8 +3,8 @@ node_modules/
 dist/
 .test-dist/
 # Continuous Native Generation: ios/android 는 prebuild 로 생성
-ios/
-android/
+/ios/
+/android/
 *.log
 .DS_Store
 .env*.local
