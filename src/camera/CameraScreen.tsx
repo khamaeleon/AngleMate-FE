@@ -64,8 +64,9 @@ export function CameraScreen() {
   const [scale, setScale] = useState(1);
   const [toast, setToast] = useState<{ msg: string | null; n: number }>({ msg: null, n: 0 });
   const [infoOpen, setInfoOpen] = useState(false);
-  const [exampleIndex, setExampleIndex] = useState<number | null>(null);
-  const [exampleOpacity, setExampleOpacity] = useState(0.5);
+  // 예시 사진은 기본으로 켜 둔다(반투명). ✕를 누르면 템플릿을 바꿔도 꺼진 상태를 유지한다.
+  const [exampleIndex, setExampleIndex] = useState<number | null>(0);
+  const [exampleOpacity, setExampleOpacity] = useState(0.35);
   const [focus, setFocus] = useState<Vec | null>(null);
   const [busy, setBusy] = useState(false);
   const flash = useRef(new Animated.Value(0)).current;
@@ -103,7 +104,7 @@ export function CameraScreen() {
 
   const selectTemplate = (t: Template) => {
     setTemplate(t);
-    setExampleIndex(null);
+    setExampleIndex((prev) => (prev === null ? null : 0));
     Haptics.selectionAsync();
     if (position !== 'back') return;
     const z = nearestPreset(t.recommendedZoom, presets);
