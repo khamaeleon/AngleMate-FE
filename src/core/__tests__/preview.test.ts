@@ -1,7 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import raw from '../../templates/templates.json';
-import { parsePreviewFlag, parsePreviewMessage, withDraft, PREVIEW_MESSAGE_TYPE } from '../preview';
+import { parsePreviewFlag, parsePreviewMessage, resolvePendingSelect, withDraft, PREVIEW_MESSAGE_TYPE } from '../preview';
 import { loadTemplates } from '../validate';
 
 const all = loadTemplates(raw);
@@ -55,5 +55,15 @@ describe('preview', () => {
     assert.deepEqual(withDraft(list, fresh).map((t) => t.id), ['brand-new', ...list.map((t) => t.id)]);
     assert.deepEqual(withDraft(list, null), list);
     assert.deepEqual(list, snapshot);
+  });
+
+  test('pending select applies once the id is in the list, otherwise waits', () => {
+    const id = all[1].id;
+    assert.deepEqual(resolvePendingSelect(null, all), { apply: null, pending: null });
+    assert.deepEqual(resolvePendingSelect(id, all), { apply: id, pending: null });
+    // 서버 전용 템플릿: 동기화 전 목록에는 없으니 기다렸다가, 목록에 생기면 적용
+    assert.deepEqual(resolvePendingSelect('server_only', all), { apply: null, pending: 'server_only' });
+    const synced = [...all, { ...all[0], id: 'server_only' }];
+    assert.deepEqual(resolvePendingSelect('server_only', synced), { apply: 'server_only', pending: null });
   });
 });

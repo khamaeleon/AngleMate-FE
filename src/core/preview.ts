@@ -35,3 +35,14 @@ export function withDraft(templates: Template[], draft: Template | null): Templa
   if (i < 0) return [draft, ...templates];
   return templates.map((t, k) => (k === i ? draft : t));
 }
+
+// 어드민이 고른 템플릿(대기 중인 id)을 지금 목록에 적용할지 정한다.
+// 목록에 있으면 그 id 를 적용하고 대기를 끝내고, 아직 없으면(서버 동기화 전) 대기를 유지해 목록이 바뀔 때 다시 본다.
+export function resolvePendingSelect(
+  pendingId: string | null,
+  templates: Template[],
+): { apply: string | null; pending: string | null } {
+  if (pendingId === null) return { apply: null, pending: null };
+  if (templates.some((t) => t.id === pendingId)) return { apply: pendingId, pending: null };
+  return { apply: null, pending: pendingId };
+}

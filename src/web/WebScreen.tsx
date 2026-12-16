@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { ASPECTS, fitAspect, nextAspect, type AspectKey } from '../core/frame';
-import { withDraft } from '../core/preview';
+import { resolvePendingSelect, withDraft } from '../core/preview';
 import { categoryLabel, categoryTabs } from '../core/sync';
 import type { Category, Template } from '../core/types';
 import { FrameMask } from '../overlay/FrameOverlays';
@@ -30,7 +30,7 @@ export function WebScreen() {
   const camH = Math.round((camW * 4) / 3);
 
   const catalog = useCatalog({ cache: !isPreview });
-  const { selectId, draft } = usePreviewMessages(isPreview);
+  const { selectId, selectSeq, draft } = usePreviewMessages(isPreview);
   const templates = useMemo(() => withDraft(catalog.templates, draft), [catalog.templates, draft]);
   const { categories } = catalog;
   const tabs = useMemo(() => categoryTabs(categories, templates), [categories, templates]);
@@ -50,18 +50,26 @@ export function WebScreen() {
     if (!tabs.some((t) => t.key === category)) setCategory('all');
   }, [tabs, category]);
 
-  // 어드민이 고른 템플릿 / 편집 중인 초안으로 이동. 지금 탭에 없으면 '전체' 탭으로.
-  const focusId = draft?.id ?? null;
+  // 어드민이 고른 템플릿 / 편집 중인 초안으로 이동할 id. 목록에 아직 없으면(서버 동기화 전) 생길 때까지 기다린다.
+  // 메시지를 받을 때만 정해지므로, 목록이 갱신돼도 사용자가 고른 카드를 어드민 선택으로 되돌리지 않는다.
+  const [pendingId, setPendingId] = useState<string | null>(null);
   useEffect(() => {
-    const id = focusId ?? selectId;
-    if (id === null) return;
-    const t = templates.find((x) => x.id === id);
-    if (!t) return;
-    setSelectedId(id);
+    if (selectSeq > 0) setPendingId(selectId);
+  }, [selectSeq, selectId]);
+  const draftId = draft?.id ?? null;
+  useEffect(() => {
+    if (draftId !== null) setPendingId(draftId);
+  }, [draftId]);
+
+  useEffect(() => {
+    const { apply, pending } = resolvePendingSelect(pendingId, templates);
+    if (pending !== pendingId) setPendingId(pending);
+    if (apply === null) return;
+    const t = templates.find((x) => x.id === apply)!;
+    setSelectedId(apply);
     setExampleIndex((prev) => (prev === null ? null : 0));
     setCategory((c) => (c === 'all' || c === t.category ? c : 'all'));
-    // templates 는 일부러 빼 둔다: 목록이 갱신될 때마다 어드민 선택으로 되돌리지 않게
-  }, [selectId, focusId]);
+  }, [pendingId, templates]);
 
   const selectTemplate = (t: Template) => {
     setSelectedId(t.id);

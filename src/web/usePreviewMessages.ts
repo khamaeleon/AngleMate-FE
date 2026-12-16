@@ -13,11 +13,15 @@ function adminOrigin(): string | null {
 
 /**
  * 어드민이 iframe 으로 보내는 postMessage 를 받는다.
- * - templateId → 그 템플릿 선택 (selectId)
+ * - templateId → 그 템플릿 선택 (selectId). 같은 id 를 다시 보내도 반응하도록 받을 때마다 selectSeq 를 올린다
  * - draft → 검증을 통과한 초안만 반영, null 이면 초안 해제. 검증 실패한 초안은 무시하고 마지막 정상 초안을 유지한다.
  */
-export function usePreviewMessages(enabled: boolean): { selectId: string | null; draft: Template | null } {
-  const [selectId, setSelectId] = useState<string | null>(null);
+export function usePreviewMessages(enabled: boolean): {
+  selectId: string | null;
+  selectSeq: number;
+  draft: Template | null;
+} {
+  const [select, setSelect] = useState<{ id: string | null; seq: number }>({ id: null, seq: 0 });
   const [draft, setDraft] = useState<Template | null>(null);
 
   useEffect(() => {
@@ -27,12 +31,12 @@ export function usePreviewMessages(enabled: boolean): { selectId: string | null;
     const onMessage = (e: MessageEvent) => {
       const msg = parsePreviewMessage(e.data, e.origin, allowed);
       if (msg === null) return;
-      if (msg.kind === 'select') setSelectId(msg.templateId);
+      if (msg.kind === 'select') setSelect((p) => ({ id: msg.templateId, seq: p.seq + 1 }));
       else setDraft(msg.template);
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
   }, [enabled]);
 
-  return { selectId, draft };
+  return { selectId: select.id, selectSeq: select.seq, draft };
 }
