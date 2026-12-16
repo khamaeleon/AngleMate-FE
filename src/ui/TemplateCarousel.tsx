@@ -2,7 +2,7 @@ import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native
 import type { CategoryTab } from '../core/sync';
 import type { Category, Template } from '../core/types';
 import { GuideThumb } from '../overlay/GuideThumb';
-import { exampleSources } from '../templates/exampleSources';
+import { exampleThumb } from '../templates/exampleSources';
 import { colors } from './theme';
 
 const CARD_W = 60;
@@ -38,14 +38,14 @@ export function TemplateCarousel({ templates, tabs, selectedId, category, onCate
         contentContainerStyle={styles.list}
         renderItem={({ item }) => {
           const selected = item.id === selectedId;
-          const thumb = exampleSources(item)[0];
+          const thumb = exampleThumb(item);
           return (
             <Pressable onPress={() => onSelect(item)} style={styles.item} accessibilityLabel={`${item.name.ko} 구도`}>
               <View style={[styles.card, selected && styles.cardSelected]}>
                 {thumb ? (
                   <>
-                    {/* resizeMethod="resize": 안드로이드에서 원본(1086×1448)을 썸네일 크기로 디코딩해 메모리 절약 */}
-                    <Image source={thumb} style={StyleSheet.absoluteFill} resizeMode="cover" resizeMethod="resize" />
+                    {/* absoluteFill 로 두면 안드로이드에서 cover 가 적용되지 않아 왼쪽 위만 크게 보인다 → 크기를 직접 준다 */}
+                    <Image source={thumb} style={styles.photo} resizeMode="cover" />
                     <View style={[StyleSheet.absoluteFill, styles.dim]} />
                   </>
                 ) : null}
@@ -80,6 +80,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   cardSelected: { borderColor: colors.accent },
+  photo: { position: 'absolute', left: 0, top: 0, width: CARD_W, height: CARD_H },
   dim: { backgroundColor: 'rgba(0,0,0,0.25)' },
   label: { color: colors.textDim, fontSize: 11, marginTop: 4 },
   labelSelected: { color: colors.text, fontWeight: '600' },

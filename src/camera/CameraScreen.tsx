@@ -21,6 +21,7 @@ import {
   type CameraRef,
   type DeviceFilter,
 } from 'react-native-vision-camera';
+import { useAppData } from '../app/AppData';
 import type { Box } from '../core/accuracy';
 import { isTransientCameraError } from '../core/cameraErrors';
 import { ASPECTS, fitAspect, nextAspect, type AspectKey } from '../core/frame';
@@ -32,11 +33,10 @@ import { useSubjectDetection } from '../feedback/useSubjectDetection';
 import { useTargetFeedback } from '../feedback/useTargetFeedback';
 import { BoxOutline, FrameMask } from '../overlay/FrameOverlays';
 import { GuideCanvas } from '../overlay/GuideCanvas';
-import { TEMPLATES } from '../templates';
 import { exampleSources } from '../templates/exampleSources';
-import { useCatalog } from '../templates/useCatalog';
 import { ExampleControls } from '../ui/ExampleControls';
 import { InfoSheet } from '../ui/InfoSheet';
+import { PhotoViewer } from '../ui/PhotoViewer';
 import { TemplateCarousel } from '../ui/TemplateCarousel';
 import { Toast, useToast } from '../ui/Toast';
 import { ZoomBar } from '../ui/ZoomBar';
@@ -65,13 +65,9 @@ export function CameraScreen() {
   const isActive = useIsAppActive();
   const zoom = useCameraZoom(device, camera);
 
-  const { templates, categories } = useCatalog();
+  const app = useAppData();
+  const { templates, categories, selected: template } = app;
   const tabs = useMemo(() => categoryTabs(categories, templates), [categories, templates]);
-  const [template, setTemplate] = useState<Template>(TEMPLATES[0]);
-  // 목록이 바뀌면(캐시·서버) 선택은 id 로 유지 (없어졌으면 첫 번째로)
-  useEffect(() => {
-    setTemplate((cur) => templates.find((t) => t.id === cur.id) ?? templates[0]);
-  }, [templates]);
   const [category, setCategory] = useState<Category | 'all'>('all');
   useEffect(() => {
     if (!tabs.some((t) => t.key === category)) setCategory('all');
@@ -81,7 +77,10 @@ export function CameraScreen() {
   const [infoOpen, setInfoOpen] = useState(false);
   // 예시 사진은 기본으로 켜 둔다(반투명). ✕를 누르면 템플릿을 바꿔도 꺼진 상태를 유지한다.
   const [exampleIndex, setExampleIndex] = useState<number | null>(0);
-  const [exampleOpacity, setExampleOpacity] = useState(0.35);
+  const [exampleOpacity, setExampleOpacity] = useState(app.settings.exampleOpacity);
+  // 마이 > 설정에서 바꾼 기본 투명도를 따른다
+  useEffect(() => setExampleOpacity(app.settings.exampleOpacity), [app.settings.exampleOpacity]);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [focus, setFocus] = useState<Vec | null>(null);
   const [busy, setBusy] = useState(false);
   const flash = useRef(new Animated.Value(0)).current;
@@ -103,7 +102,7 @@ export function CameraScreen() {
   }, []);
 
   const selectTemplate = (t: Template) => {
-    setTemplate(t);
+    app.select(t.id);
     setExampleIndex((prev) => (prev === null ? null : 0));
     Haptics.selectionAsync();
     if (position !== 'back') return;
@@ -158,6 +157,8 @@ export function CameraScreen() {
       const { filePath } = await photoOutput.capturePhotoToFile({}, {});
       await saveCapturedPhoto(filePath, aspect);
       showToast('앨범에 저장했어요');
+      app.recordUse(template.id);
+      app.refreshPhotos();
     } catch (e) {
       if (e instanceof PhotoPermissionError) {
         Alert.alert('사진 저장 권한이 필요해요', '설정에서 AngleMate의 사진 접근을 허용해 주세요.');
@@ -241,14 +242,9 @@ export function CameraScreen() {
           <Pressable onPress={() => setAspect(nextAspect(aspect))} style={styles.topBtn} accessibilityLabel="비율 변경">
             <Text style={styles.topTxt}>{aspect}</Text>
           </Pressable>
-          <View style={styles.topRight}>
-            <Pressable onPress={() => setInfoOpen(true)} style={styles.topBtn} accessibilityLabel="구도 설명">
-              <Ionicons name="information-circle-outline" size={30} color={colors.text} style={styles.topIcon} />
-            </Pressable>
-            <Pressable onPress={flip} style={styles.topBtn} accessibilityLabel="카메라 전환">
-              <Ionicons name="camera-reverse-outline" size={30} color={colors.text} style={styles.topIcon} />
-            </Pressable>
-          </View>
+          <Pressable onPress={() => setInfoOpen(true)} style={styles.topBtn} accessibilityLabel="구도 설명">
+            <Ionicons name="information-circle-outline" size={30} color={colors.text} style={styles.topIcon} />
+          </Pressable>
         </View>
 
         {position === 'back' ? (
@@ -265,7 +261,7 @@ export function CameraScreen() {
         <Toast message={toast.message} nonce={toast.nonce} />
       </View>
 
-      <View style={[styles.controls, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+      <View style={styles.controls}>
         <ExampleControls
           count={examples.length}
           index={exampleIndex}
@@ -281,17 +277,36 @@ export function CameraScreen() {
           onCategory={setCategory}
           onSelect={selectTemplate}
         />
-        <Pressable onPress={capture} disabled={busy || !device} style={styles.shutterOuter} accessibilityLabel="촬영">
-          <View style={[styles.shutterInner, busy && { opacity: 0.5 }]} />
-        </Pressable>
+        <View style={styles.shutterRow}>
+          <Pressable
+            onPress={() => setViewerIndex(0)}
+            disabled={app.photos.length === 0}
+            style={styles.lastPhoto}
+            accessibilityLabel="찍은 사진 보기"
+          >
+            {app.photos[0] ? (
+              <Image source={{ uri: app.photos[0] }} style={styles.lastPhotoImg} resizeMode="cover" />
+            ) : (
+              <Ionicons name="images-outline" size={22} color={colors.textDim} />
+            )}
+          </Pressable>
+          <Pressable onPress={capture} disabled={busy || !device} style={styles.shutterOuter} accessibilityLabel="촬영">
+            <View style={[styles.shutterInner, busy && { opacity: 0.5 }]} />
+          </Pressable>
+          <Pressable onPress={flip} style={styles.sideBtn} accessibilityLabel="카메라 전환">
+            <Ionicons name="camera-reverse-outline" size={26} color={colors.text} />
+          </Pressable>
+        </View>
       </View>
 
       <InfoSheet
         template={template}
         categoryLabel={categoryLabel(categories, template.category)}
+        example={examples[0]}
         visible={infoOpen}
         onClose={() => setInfoOpen(false)}
       />
+      <PhotoViewer photos={app.photos} index={viewerIndex} onClose={() => setViewerIndex(null)} />
     </View>
   );
 }
@@ -313,7 +328,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 8,
   },
-  topRight: { flexDirection: 'row' },
   topIcon: { textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
   topBtn: { minWidth: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
   topTxt: {
@@ -326,9 +340,27 @@ const styles = StyleSheet.create({
   noDevice: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
   focus: { position: 'absolute', width: 72, height: 72, borderWidth: 1.5, borderColor: colors.accent },
   zoomWrap: { position: 'absolute', left: 0, right: 0, bottom: 16 },
-  controls: { flex: 1, justifyContent: 'space-evenly', paddingTop: 8 },
+  controls: { flex: 1, justifyContent: 'space-evenly', paddingTop: 8, paddingBottom: 8 },
+  shutterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 32 },
+  lastPhoto: {
+    width: 48,
+    height: 48,
+    borderRadius: 10,
+    overflow: 'hidden',
+    backgroundColor: colors.surfaceHigh,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  lastPhotoImg: { position: 'absolute', left: 0, top: 0, width: 48, height: 48 },
+  sideBtn: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.surfaceHigh,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   shutterOuter: {
-    alignSelf: 'center',
     width: 72,
     height: 72,
     borderRadius: 36,

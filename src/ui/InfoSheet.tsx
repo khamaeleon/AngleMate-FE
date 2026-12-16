@@ -1,12 +1,22 @@
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Modal, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import type { Template } from '../core/types';
 import { formatZoom } from '../core/zoom';
 import { GuideThumb } from '../overlay/GuideThumb';
 import { colors } from './theme';
 
-type Props = { template: Template; categoryLabel: string; visible: boolean; onClose: () => void };
+type Props = {
+  template: Template;
+  categoryLabel: string;
+  /** 구도 예시 사진. 있으면 가이드 선 아래에 깔아 보여준다 */
+  example?: ImageSourcePropType;
+  visible: boolean;
+  onClose: () => void;
+};
 
-export function InfoSheet({ template, categoryLabel, visible, onClose }: Props) {
+const THUMB_W = 120;
+const THUMB_H = 160;
+
+export function InfoSheet({ template, categoryLabel, example, visible, onClose }: Props) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} />
@@ -14,7 +24,8 @@ export function InfoSheet({ template, categoryLabel, visible, onClose }: Props) 
         <View style={styles.handle} />
         <View style={styles.row}>
           <View style={styles.thumb}>
-            <GuideThumb shapes={template.shapes} width={90} height={120} scale={0.7} />
+            {example ? <Image source={example} resizeMode="cover" style={styles.photo} /> : null}
+            <GuideThumb shapes={template.shapes} width={THUMB_W} height={THUMB_H} scale={0.8} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.meta}>
@@ -37,7 +48,8 @@ const styles = StyleSheet.create({
   sheet: { backgroundColor: colors.surface, padding: 20, paddingBottom: 36, borderTopLeftRadius: 20, borderTopRightRadius: 20 },
   handle: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: colors.surfaceHigh, marginBottom: 16 },
   row: { flexDirection: 'row', gap: 16 },
-  thumb: { width: 90, height: 120, borderRadius: 10, overflow: 'hidden', backgroundColor: colors.surfaceHigh },
+  thumb: { width: THUMB_W, height: THUMB_H, borderRadius: 10, overflow: 'hidden', backgroundColor: colors.surfaceHigh },
+  photo: { position: 'absolute', left: 0, top: 0, width: THUMB_W, height: THUMB_H },
   meta: { color: colors.accent, fontSize: 12, fontWeight: '600' },
   title: { color: colors.text, fontSize: 20, fontWeight: '700', marginTop: 4 },
   tip: { color: colors.textDim, fontSize: 14, lineHeight: 20, marginTop: 8 },
