@@ -26,21 +26,37 @@
         "android.permission.READ_MEDIA_VIDEO",
         "android.permission.READ_MEDIA_AUDIO"
       ],
-      "versionCode": 6
+      "versionCode": 6,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundImage": "./assets/adaptive-icon-bg.png",
+        "backgroundColor": "#DD8F40"
+      }
     },
     "plugins": [
       [
         "expo-media-library",
         {
-          "savePhotosPermission": "촬영한 사진을 앨범에 저장하기 위해 사진 접근 권한이 필요해요."
+          "savePhotosPermission": "촬영한 사진을 앨범에 저장하기 위해 사진 접근 권한이 필요해요.",
+          "photosPermission": "AngleMate로 찍은 사진을 앱에서 다시 보여주기 위해 사진 접근 권한이 필요해요."
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#DD8F40"
+        }
+      ]
     ],
     "extra": {
       "eas": {
         "projectId": "d0151ed1-9767-4132-bb6a-3dbd5489c148"
       }
-    }
+    },
+    "icon": "./assets/icon.png"
   }
 }
