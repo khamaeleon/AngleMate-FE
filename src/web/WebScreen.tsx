@@ -11,6 +11,7 @@ import { exampleSources } from '../templates/exampleSources';
 import { useCatalog } from '../templates/useCatalog';
 import { ExampleControls } from '../ui/ExampleControls';
 import { InfoSheet } from '../ui/InfoSheet';
+import { useLang } from '../app/Lang';
 import { TemplateCarousel } from '../ui/TemplateCarousel';
 import { colors } from '../ui/theme';
 import { isPreview } from './previewMode';
@@ -33,7 +34,8 @@ export function WebScreen() {
   const { selectId, selectSeq, draft } = usePreviewMessages(isPreview);
   const templates = useMemo(() => withDraft(catalog.templates, draft), [catalog.templates, draft]);
   const { categories } = catalog;
-  const tabs = useMemo(() => categoryTabs(categories, templates), [categories, templates]);
+  const { t: tr, lang } = useLang();
+  const tabs = useMemo(() => categoryTabs(categories, templates, lang), [categories, templates, lang]);
 
   const [selectedId, setSelectedId] = useState<string>(templates[0].id);
   const [category, setCategory] = useState<Category | 'all'>('all');
@@ -114,15 +116,15 @@ export function WebScreen() {
 
           {showingDraft ? (
             <View pointerEvents="none" style={[styles.badge, { top: frame.y + 60 }]}>
-              <Text style={styles.badgeTxt}>초안</Text>
+              <Text style={styles.badgeTxt}>{tr('web.draft')}</Text>
             </View>
           ) : null}
 
           <View style={styles.topBar}>
-            <Pressable onPress={() => setAspect(nextAspect(aspect))} style={styles.topBtn} accessibilityLabel="비율 변경">
+            <Pressable onPress={() => setAspect(nextAspect(aspect))} style={styles.topBtn} accessibilityLabel={tr('camera.a11yAspect')}>
               <Text style={styles.topTxt}>{aspect}</Text>
             </Pressable>
-            <Pressable onPress={() => setInfoOpen(true)} style={styles.topBtn} accessibilityLabel="구도 설명">
+            <Pressable onPress={() => setInfoOpen(true)} style={styles.topBtn} accessibilityLabel={tr('camera.a11yInfo')}>
               <Ionicons name="information-circle-outline" size={30} color={colors.text} style={styles.topIcon} />
             </Pressable>
           </View>
@@ -149,7 +151,7 @@ export function WebScreen() {
 
       <InfoSheet
         template={template}
-        categoryLabel={categoryLabel(categories, template.category)}
+        categoryLabel={categoryLabel(categories, template.category, lang)}
         visible={infoOpen}
         onClose={() => setInfoOpen(false)}
       />

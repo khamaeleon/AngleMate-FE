@@ -7,6 +7,8 @@ import { resolveTemplates, topIds } from '../core/history';
 import { PhotoViewer } from '../ui/PhotoViewer';
 import { TemplateCard } from '../ui/TemplateCard';
 import { colors } from '../ui/theme';
+import { useLang } from '../app/Lang';
+import { LANGS, LANG_LABEL } from '../core/i18n';
 
 const PAD = 16;
 const GAP = 3;
@@ -17,42 +19,43 @@ export function MyScreen() {
   const { width } = useWindowDimensions();
   const { templates, history, photos, settings, setExampleOpacity, select, setTab } = useAppData();
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  const { t, lang, setLang } = useLang();
 
   const favorites = resolveTemplates(topIds(history, 5), templates);
   const cell = (width - PAD * 2 - GAP * 2) / 3;
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 24 }}>
-      <Text style={styles.title}>마이</Text>
+      <Text style={styles.title}>{t('my.title')}</Text>
 
       <Text style={styles.section}>
-        내가 찍은 사진 <Text style={styles.count}>{photos.length > 0 ? photos.length : ''}</Text>
+        {t('my.photos')} <Text style={styles.count}>{photos.length > 0 ? photos.length : ''}</Text>
       </Text>
       {photos.length === 0 ? (
-        <Text style={styles.empty}>AngleMate로 찍은 사진이 여기에 모여요.</Text>
+        <Text style={styles.empty}>{t('my.photosEmpty')}</Text>
       ) : (
         <View style={styles.grid}>
           {photos.slice(0, GRID_MAX).map((uri, i) => (
-            <Pressable key={uri} onPress={() => setViewerIndex(i)} accessibilityLabel={`사진 ${i + 1} 보기`}>
+            <Pressable key={uri} onPress={() => setViewerIndex(i)} accessibilityLabel={t('my.photoA11y', { n: i + 1 })}>
               <Image source={{ uri }} style={{ width: cell, height: cell, backgroundColor: colors.surfaceHigh }} resizeMode="cover" />
             </Pressable>
           ))}
         </View>
       )}
 
-      <Text style={styles.section}>자주 쓴 구도</Text>
+      <Text style={styles.section}>{t('my.favorites')}</Text>
       {favorites.length === 0 ? (
-        <Text style={styles.empty}>사진을 찍으면 많이 쓴 구도가 여기에 보여요.</Text>
+        <Text style={styles.empty}>{t('my.favoritesEmpty')}</Text>
       ) : (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-          {favorites.map((t) => (
+          {favorites.map((tpl) => (
             <TemplateCard
-              key={t.id}
-              template={t}
+              key={tpl.id}
+              template={tpl}
               width={96}
-              caption={`${history.counts[t.id]}회`}
+              caption={t('my.useCount', { n: history.counts[tpl.id] })}
               onPress={() => {
-                select(t.id);
+                select(tpl.id);
                 setTab('camera');
               }}
             />
@@ -60,9 +63,21 @@ export function MyScreen() {
         </ScrollView>
       )}
 
-      <Text style={styles.section}>설정</Text>
+      <Text style={styles.section}>{t('my.settings')}</Text>
       <View style={styles.card}>
-        <Text style={styles.label}>예시 사진 기본 투명도</Text>
+        <Text style={styles.label}>{t('my.language')}</Text>
+        <View style={styles.chips}>
+          {LANGS.map((l) => {
+            const on = l === lang;
+            return (
+              <Pressable key={l} onPress={() => setLang(l)} style={[styles.chip, on && styles.chipOn]} accessibilityState={{ selected: on }}>
+                <Text style={[styles.chipTxt, on && styles.chipTxtOn]}>{LANG_LABEL[l]}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <View style={styles.divider} />
+        <Text style={styles.label}>{t('my.opacity')}</Text>
         <View style={styles.chips}>
           {OPACITY_CHOICES.map((o) => {
             const on = Math.abs(o - settings.exampleOpacity) < 0.001;
@@ -75,7 +90,7 @@ export function MyScreen() {
         </View>
         <View style={styles.divider} />
         <View style={styles.line}>
-          <Text style={styles.label}>앱 버전</Text>
+          <Text style={styles.label}>{t('my.version')}</Text>
           <Text style={styles.value}>{appJson.expo.version}</Text>
         </View>
       </View>

@@ -2,32 +2,66 @@
   {
     "id": "thirds",
     "version": 1,
-    "name": { "ko": "3분할", "en": "Thirds" },
+    "name": { "ko": "3분할", "en": "Rule of thirds" },
     "category": "basic",
     "recommendedZoom": 1,
     "shapes": [{ "type": "grid", "rows": 3, "cols": 3 }],
-    "tip": { "ko": "주인공을 선이 만나는 네 점 중 하나에 두세요. 정중앙만 피해도 사진이 달라져요." },
+    "tip": {
+      "ko": "주인공을 선이 만나는 네 점 중 하나에 두세요. 정중앙만 피해도 사진이 달라져요.",
+      "en": "Put your subject on one of the four points where the lines meet. Just moving it off-center changes the photo."
+    },
     "examples": [],
-    "premium": false
+    "premium": false,
+    "aspect": "3:4",
+    "angle": "eye",
+    "howTo": {
+      "ko": [
+        "카메라 설정에서 격자(그리드)를 켜세요",
+        "주인공을 선이 만나는 네 점 중 하나에 두세요",
+        "수평선·건물선은 가로·세로선에 맞춰 기울지 않게"
+      ],
+      "en": [
+        "Turn on the grid in your camera settings",
+        "Place the subject on one of the four intersections",
+        "Keep the horizon and building lines level with the grid"
+      ]
+    }
   },
   {
     "id": "two_thirds",
     "version": 1,
-    "name": { "ko": "2/3", "en": "2/3" },
+    "name": { "ko": "2/3 분할", "en": "Two-thirds" },
     "category": "basic",
     "recommendedZoom": 1,
     "shapes": [
       { "type": "grid", "rows": 3, "cols": 3 },
       { "type": "line", "from": [0, 0.3333], "to": [1, 0.3333], "style": "solid", "emphasis": true }
     ],
-    "tip": { "ko": "수평선(하늘과 땅의 경계)을 위쪽 선에 맞추면 땅이 2/3, 하늘을 강조하려면 폰을 내려 아래쪽 선에 맞추세요." },
+    "tip": {
+      "ko": "수평선(하늘과 땅의 경계)을 위쪽 선에 맞추면 땅이 2/3, 하늘을 강조하려면 폰을 내려 아래쪽 선에 맞추세요.",
+      "en": "Put the horizon on the top line for 2/3 ground; lower the phone and use the bottom line to make the sky stand out."
+    },
     "examples": [],
-    "premium": false
+    "premium": false,
+    "aspect": "3:4",
+    "angle": "eye",
+    "howTo": {
+      "ko": [
+        "폰을 수평으로 들고 수평선을 위쪽 가로선에 맞추세요",
+        "하늘이 예쁘면 폰을 내려 수평선을 아래쪽 선으로",
+        "한쪽이 2/3를 차지해야 안정적이에요"
+      ],
+      "en": [
+        "Hold the phone level and put the horizon on the top line",
+        "If the sky is pretty, lower the phone and use the bottom line",
+        "One part should fill two-thirds of the frame"
+      ]
+    }
   },
   {
     "id": "center",
     "version": 1,
-    "name": { "ko": "center", "en": "Center" },
+    "name": { "ko": "정중앙", "en": "Center" },
     "category": "basic",
     "recommendedZoom": 2,
     "shapes": [
@@ -35,28 +69,54 @@
       { "type": "circle", "center": [0.5, 0.5], "r": 0.3, "style": "dashed" },
       { "type": "point", "center": [0.5, 0.5], "r": 0.04, "style": "solid", "target": true }
     ],
-    "tip": { "ko": "대칭인 피사체(라떼아트, 접시)는 원 안에 꽉 차게 정중앙에. 주변 여백을 균일하게 두세요." },
+    "tip": {
+      "ko": "대칭인 피사체(라떼아트, 접시)는 원 안에 꽉 차게 정중앙에. 주변 여백을 균일하게 두세요.",
+      "en": "Symmetric subjects like latte art or plates go dead center, filling the circle. Keep the margins even all around."
+    },
     "examples": [],
-    "premium": false
+    "premium": false,
+    "aspect": "1:1",
+    "angle": "top",
+    "howTo": {
+      "ko": ["폰을 피사체 바로 위에서 수평으로 들어요", "라떼아트·접시를 원 안에 꽉 차게", "사방 여백이 비슷하도록 미세하게 옮기세요"],
+      "en": [
+        "Hold the phone level right above the subject",
+        "Fill the circle with the latte art or plate",
+        "Nudge it until the margins are even on all sides"
+      ]
+    }
   },
   {
     "id": "one_point",
     "version": 1,
-    "name": { "ko": "1 point", "en": "1 point" },
+    "name": { "ko": "원 포인트", "en": "One point" },
     "category": "cafe",
     "recommendedZoom": 2,
     "shapes": [
       { "type": "grid", "rows": 3, "cols": 3 },
       { "type": "point", "center": [0.6667, 0.3333], "r": 0.17, "style": "dashed", "role": "main", "target": true }
     ],
-    "tip": { "ko": "컵 하나를 오른쪽 위 교차점 원에 맞추고, 나머지 공간은 테이블과 그림자로 비워두세요." },
+    "tip": {
+      "ko": "컵 하나를 오른쪽 위 교차점 원에 맞추고, 나머지 공간은 테이블과 그림자로 비워두세요.",
+      "en": "Put a single cup in the circle at the top-right intersection and leave the rest to the table and shadows."
+    },
     "examples": [],
-    "premium": false
+    "premium": false,
+    "aspect": "3:4",
+    "angle": "high",
+    "howTo": {
+      "ko": ["앉은 자리에서 폰을 들어 45도로 내려다보세요", "컵을 오른쪽 위 교차점 원에 맞춰요", "나머지는 테이블·그림자로 비워 둡니다"],
+      "en": [
+        "From your seat, lift the phone and look down at about 45°",
+        "Fit the cup into the top-right circle",
+        "Leave the rest to the table and shadows"
+      ]
+    }
   },
   {
     "id": "two_point",
     "version": 1,
-    "name": { "ko": "2 point", "en": "2 point" },
+    "name": { "ko": "투 포인트", "en": "Two points" },
     "category": "cafe",
     "recommendedZoom": 2,
     "shapes": [
@@ -65,14 +125,27 @@
       { "type": "point", "center": [0.6667, 0.3333], "r": 0.11, "style": "dashed", "role": "sub" },
       { "type": "arrow", "from": [0.42, 0.58], "to": [0.6, 0.4], "style": "dashed" }
     ],
-    "tip": { "ko": "디저트는 왼쪽 아래, 음료는 오른쪽 위 교차점에. 시선이 대각선으로 흐르게 만드세요." },
+    "tip": {
+      "ko": "디저트는 왼쪽 아래, 음료는 오른쪽 위 교차점에. 시선이 대각선으로 흐르게 만드세요.",
+      "en": "Dessert at the bottom-left, drink at the top-right intersection, so the eye moves along the diagonal."
+    },
     "examples": [],
-    "premium": false
+    "premium": false,
+    "aspect": "3:4",
+    "angle": "high",
+    "howTo": {
+      "ko": ["폰을 비스듬히 들어 내려찍어요", "디저트는 왼쪽 아래, 음료는 오른쪽 위 원에", "두 물체가 대각선으로 이어지게 놓으세요"],
+      "en": [
+        "Hold the phone at an angle and shoot downward",
+        "Dessert in the bottom-left circle, drink in the top-right",
+        "Arrange the two so they connect diagonally"
+      ]
+    }
   },
   {
     "id": "triangle",
     "version": 1,
-    "name": { "ko": "triangle", "en": "Triangle" },
+    "name": { "ko": "삼각형", "en": "Triangle" },
     "category": "cafe",
     "recommendedZoom": 2,
     "shapes": [
@@ -80,80 +153,179 @@
       { "type": "point", "center": [0.62, 0.3], "r": 0.1, "style": "dashed", "role": "main", "target": true },
       { "type": "point", "center": [0.25, 0.68], "r": 0.12, "style": "dashed", "role": "sub" },
       { "type": "point", "center": [0.76, 0.62], "r": 0.1, "style": "dashed", "role": "sub" },
-      { "type": "polygon", "points": [[0.62, 0.3], [0.25, 0.68], [0.76, 0.62]], "style": "dashed" }
+      {
+        "type": "polygon",
+        "points": [
+          [0.62, 0.3],
+          [0.25, 0.68],
+          [0.76, 0.62]
+        ],
+        "style": "dashed"
+      }
     ],
-    "tip": { "ko": "세 가지 소품(컵, 디저트, 소품)을 삼각형 꼭짓점에. 가장 큰 것을 아래쪽에 두면 안정적이에요." },
+    "tip": {
+      "ko": "세 가지 소품(컵, 디저트, 소품)을 삼각형 꼭짓점에. 가장 큰 것을 아래쪽에 두면 안정적이에요.",
+      "en": "Place three items (cup, dessert, prop) on the corners of a triangle. Putting the biggest one at the bottom feels stable."
+    },
     "examples": [],
-    "premium": false
+    "premium": false,
+    "aspect": "3:4",
+    "angle": "high",
+    "howTo": {
+      "ko": ["물건 세 개를 삼각형 꼭짓점에 하나씩", "가장 큰 것을 아래쪽 앞에 두세요", "45도 정도로 내려다보며 찍어요"],
+      "en": ["Put one item on each corner of the triangle", "Place the biggest one at the front bottom", "Shoot looking down at about 45°"]
+    }
   },
   {
     "id": "top_tri",
     "version": 1,
-    "name": { "ko": "top tri", "en": "Top triangle" },
+    "name": { "ko": "탑뷰 삼각형", "en": "Top-down triangle" },
     "category": "cafe",
     "recommendedZoom": 1,
     "shapes": [
       { "type": "point", "center": [0.5, 0.26], "r": 0.13, "style": "dashed", "role": "main", "target": true },
       { "type": "point", "center": [0.27, 0.68], "r": 0.13, "style": "dashed", "role": "sub" },
       { "type": "point", "center": [0.73, 0.68], "r": 0.13, "style": "dashed", "role": "sub" },
-      { "type": "polygon", "points": [[0.5, 0.26], [0.27, 0.68], [0.73, 0.68]], "style": "dashed" }
+      {
+        "type": "polygon",
+        "points": [
+          [0.5, 0.26],
+          [0.27, 0.68],
+          [0.73, 0.68]
+        ],
+        "style": "dashed"
+      }
     ],
-    "tip": { "ko": "폰을 테이블과 수평으로 들고 위에서 내려다보며 찍어요(항공샷). 세 접시를 원에 하나씩." },
+    "tip": {
+      "ko": "폰을 테이블과 수평으로 들고 위에서 내려다보며 찍어요(항공샷). 세 접시를 원에 하나씩.",
+      "en": "Hold the phone parallel to the table and shoot straight down (flat lay). One plate per circle."
+    },
     "examples": [],
-    "premium": false
+    "premium": false,
+    "aspect": "1:1",
+    "angle": "top",
+    "howTo": {
+      "ko": [
+        "의자에서 일어나 테이블 바로 위에서 수평으로",
+        "세 접시를 원에 하나씩 맞추세요",
+        "폰 그림자가 음식에 지지 않게 빛 방향을 보세요"
+      ],
+      "en": [
+        "Stand up and hold the phone level right above the table",
+        "Fit one plate into each circle",
+        "Watch the light so your phone's shadow doesn't fall on the food"
+      ]
+    }
   },
   {
     "id": "top_food",
     "version": 1,
-    "name": { "ko": "top food", "en": "Top food" },
+    "name": { "ko": "탑뷰 음식", "en": "Top-down food" },
     "category": "cafe",
     "recommendedZoom": 1,
     "shapes": [
       { "type": "circle", "center": [0.5, 0.5], "r": 0.36, "style": "dashed" },
       { "type": "point", "center": [0.5, 0.5], "r": 0.04, "style": "solid", "target": true }
     ],
-    "tip": { "ko": "위에서 수직으로 내려다보고 접시를 원에 맞추세요. 접시 바깥 여백이 사방으로 비슷해야 깔끔해요." },
+    "tip": {
+      "ko": "위에서 수직으로 내려다보고 접시를 원에 맞추세요. 접시 바깥 여백이 사방으로 비슷해야 깔끔해요.",
+      "en": "Look straight down and fit the plate to the circle. It looks clean when the margins around the plate are even."
+    },
     "examples": [],
-    "premium": false
+    "premium": false,
+    "aspect": "1:1",
+    "angle": "top",
+    "howTo": {
+      "ko": ["접시 바로 위에서 폰을 수평으로 들어요", "접시를 원에 맞추고 사방 여백을 같게", "가까이 갈수록 왜곡이 생기니 1~2배 줌으로"],
+      "en": [
+        "Hold the phone level right above the plate",
+        "Fit the plate to the circle with even margins",
+        "Getting too close distorts it, so use 1–2× zoom"
+      ]
+    }
   },
   {
     "id": "l_line",
     "version": 1,
-    "name": { "ko": "L line", "en": "L line" },
+    "name": { "ko": "L자", "en": "L shape" },
     "category": "cafe",
     "recommendedZoom": 2,
     "shapes": [
       { "type": "grid", "rows": 3, "cols": 3 },
-      { "type": "polygon", "points": [[0.66, 0.18], [0.66, 0.72], [0.22, 0.72]], "style": "dashed", "closed": false },
+      {
+        "type": "polygon",
+        "points": [
+          [0.66, 0.18],
+          [0.66, 0.72],
+          [0.22, 0.72]
+        ],
+        "style": "dashed",
+        "closed": false
+      },
       { "type": "point", "center": [0.66, 0.33], "r": 0.1, "style": "dashed", "role": "main", "target": true },
       { "type": "point", "center": [0.33, 0.72], "r": 0.13, "style": "dashed", "role": "sub" }
     ],
-    "tip": { "ko": "키 큰 음료는 오른쪽 세로선 위, 낮은 디저트는 아래 가로선 왼쪽에. 두 물체가 L자를 그리게 하세요." },
+    "tip": {
+      "ko": "키 큰 음료는 오른쪽 세로선 위, 낮은 디저트는 아래 가로선 왼쪽에. 두 물체가 L자를 그리게 하세요.",
+      "en": "Tall drink on the right vertical line, low dessert on the left of the bottom line, so the two make an L."
+    },
     "examples": [],
-    "premium": false
+    "premium": false,
+    "aspect": "3:4",
+    "angle": "high",
+    "howTo": {
+      "ko": ["키 큰 음료는 오른쪽 세로선 위에", "낮은 디저트는 아래 가로선 왼쪽에", "두 물체가 L자를 그리게 비스듬히 내려찍어요"],
+      "en": [
+        "Tall drink on the right vertical line",
+        "Low dessert on the left of the bottom line",
+        "Shoot down at an angle so the height difference shows"
+      ]
+    }
   },
   {
     "id": "rectangle",
     "version": 1,
-    "name": { "ko": "rectangle", "en": "Rectangle" },
+    "name": { "ko": "사각형", "en": "Rectangle" },
     "category": "cafe",
     "recommendedZoom": 1,
     "shapes": [
       { "type": "grid", "rows": 3, "cols": 3 },
-      { "type": "polygon", "points": [[0.3333, 0.3333], [0.6667, 0.3333], [0.6667, 0.6667], [0.3333, 0.6667]], "style": "dashed" },
+      {
+        "type": "polygon",
+        "points": [
+          [0.3333, 0.3333],
+          [0.6667, 0.3333],
+          [0.6667, 0.6667],
+          [0.3333, 0.6667]
+        ],
+        "style": "dashed"
+      },
       { "type": "point", "center": [0.3333, 0.3333], "r": 0.09, "style": "dashed", "role": "main", "target": true },
       { "type": "point", "center": [0.6667, 0.3333], "r": 0.09, "style": "dashed", "role": "sub" },
       { "type": "point", "center": [0.6667, 0.6667], "r": 0.09, "style": "dashed", "role": "sub" },
       { "type": "point", "center": [0.3333, 0.6667], "r": 0.09, "style": "dashed", "role": "sub" }
     ],
-    "tip": { "ko": "네 개의 메뉴를 교차점 네 곳에 하나씩. 여러 명이 함께 시킨 테이블 사진에 좋아요." },
+    "tip": {
+      "ko": "네 개의 메뉴를 교차점 네 곳에 하나씩. 여러 명이 함께 시킨 테이블 사진에 좋아요.",
+      "en": "One dish on each of the four intersections. Great for a table with orders for several people."
+    },
     "examples": [],
-    "premium": false
+    "premium": false,
+    "aspect": "1:1",
+    "angle": "top",
+    "howTo": {
+      "ko": ["테이블 위에서 수평으로 내려다보세요", "메뉴 네 개를 네 교차점에 하나씩", "여럿이 시킨 테이블 사진에 좋아요"],
+      "en": [
+        "Look down at the table with the phone level",
+        "One dish on each of the four intersections",
+        "Great for a table shared by several people"
+      ]
+    }
   },
   {
     "id": "t_line",
     "version": 1,
-    "name": { "ko": "T line", "en": "T line" },
+    "name": { "ko": "T자", "en": "T shape" },
     "category": "portrait",
     "recommendedZoom": 2,
     "shapes": [
@@ -162,9 +334,26 @@
       { "type": "line", "from": [0.5, 0.3333], "to": [0.5, 0.38], "style": "solid" },
       { "type": "roundRect", "rect": [0.38, 0.38, 0.24, 0.56], "style": "solid", "target": true }
     ],
-    "tip": { "ko": "수평선(강, 바다, 다리)을 위쪽 선에 맞추고 인물은 가운데 박스 안에. 머리가 수평선 바로 아래 오면 T자가 완성돼요." },
+    "tip": {
+      "ko": "수평선(강, 바다, 다리)을 위쪽 선에 맞추고 인물은 가운데 박스 안에. 머리가 수평선 바로 아래 오면 T자가 완성돼요.",
+      "en": "Put the horizon (river, sea, bridge) on the top line and the person in the center box. With the head just below the horizon, you get a T."
+    },
     "examples": [],
-    "premium": false
+    "premium": false,
+    "aspect": "3:4",
+    "angle": "eye",
+    "howTo": {
+      "ko": [
+        "강·바다·다리 같은 수평선을 위쪽 가로선에 맞추세요",
+        "인물은 가운데 박스 안에",
+        "머리가 수평선 바로 아래 오도록 거리와 줌을 조절해요"
+      ],
+      "en": [
+        "Put the horizon (river, sea, bridge) on the top line",
+        "Place the person inside the center box",
+        "Adjust distance and zoom so the head sits just below the horizon"
+      ]
+    }
   },
   {
     "id": "portrait_full",
@@ -177,9 +366,22 @@
       { "type": "roundRect", "rect": [0.3, 0.14, 0.4, 0.76], "style": "dashed", "target": true },
       { "type": "line", "from": [0.15, 0.9], "to": [0.85, 0.9], "style": "solid", "emphasis": true }
     ],
-    "tip": { "ko": "폰을 무릎 높이로 낮추고 발끝을 아래 굵은 선에 맞추세요. 다리가 길어 보여요." },
+    "tip": {
+      "ko": "폰을 무릎 높이로 낮추고 발끝을 아래 굵은 선에 맞추세요. 다리가 길어 보여요.",
+      "en": "Lower the phone to knee height and put the toes on the bold bottom line. Legs look longer."
+    },
     "examples": [],
-    "premium": false
+    "premium": false,
+    "aspect": "3:4",
+    "angle": "low",
+    "howTo": {
+      "ko": ["2~3걸음 물러나 폰을 무릎 높이로 낮추세요", "발끝을 아래 굵은 선에 맞춰요", "광각(0.5배)은 쓰지 말고 1배로"],
+      "en": [
+        "Step back 2–3 steps and lower the phone to knee height",
+        "Put the toes on the bold bottom line",
+        "Use 1×, not the 0.5× wide lens"
+      ]
+    }
   },
   {
     "id": "half_body",
@@ -192,9 +394,22 @@
       { "type": "point", "center": [0.5, 0.3333], "r": 0.12, "style": "dashed", "role": "main", "target": true },
       { "type": "line", "from": [0.22, 0.54], "to": [0.78, 0.54], "style": "dashed" }
     ],
-    "tip": { "ko": "얼굴은 위쪽 가로선 원에, 어깨는 점선에. 머리 위 여백은 손가락 한두 마디만 남기세요." },
+    "tip": {
+      "ko": "얼굴은 위쪽 가로선 원에, 어깨는 점선에. 머리 위 여백은 손가락 한두 마디만 남기세요.",
+      "en": "Face in the circle on the top line, shoulders on the dotted line. Leave just a finger or two of space above the head."
+    },
     "examples": [],
-    "premium": false
+    "premium": false,
+    "aspect": "3:4",
+    "angle": "eye",
+    "howTo": {
+      "ko": ["폰을 상대 눈높이(가슴~어깨 높이)에 두세요", "얼굴은 위쪽 가로선 원에, 어깨는 점선에", "얼굴에 들이대지 말고 물러나서 2배 줌"],
+      "en": [
+        "Hold the phone at their eye level (chest to shoulder height)",
+        "Face in the top-line circle, shoulders on the dotted line",
+        "Step back and use 2× instead of getting close to the face"
+      ]
+    }
   },
   {
     "id": "frame",
@@ -206,14 +421,27 @@
       { "type": "roundRect", "rect": [0.1, 0.12, 0.8, 0.76], "style": "solid" },
       { "type": "point", "center": [0.5, 0.5], "r": 0.08, "style": "dashed", "role": "main", "target": true }
     ],
-    "tip": { "ko": "문, 창문, 나뭇가지 같은 '틀'을 바깥 박스에 맞추고 주인공을 그 안 가운데에 두세요." },
+    "tip": {
+      "ko": "문, 창문, 나뭇가지 같은 '틀'을 바깥 박스에 맞추고 주인공을 그 안 가운데에 두세요.",
+      "en": "Fit a 'frame' like a door, window or branches to the outer box and put your subject in the middle of it."
+    },
     "examples": [],
-    "premium": false
+    "premium": false,
+    "aspect": "3:4",
+    "angle": "eye",
+    "howTo": {
+      "ko": ["문·창문·나뭇가지 같은 틀을 찾아요", "틀이 바깥 박스에 걸리도록 뒤로 물러나세요", "주인공은 틀 안 가운데에"],
+      "en": [
+        "Find a frame: a door, window or branches",
+        "Step back until the frame fills the outer box",
+        "Put the subject in the middle of the frame"
+      ]
+    }
   },
   {
     "id": "leading_line",
     "version": 1,
-    "name": { "ko": "리딩 라인", "en": "Leading line" },
+    "name": { "ko": "리딩 라인", "en": "Leading lines" },
     "category": "landscape",
     "recommendedZoom": 0.5,
     "shapes": [
@@ -221,8 +449,21 @@
       { "type": "arrow", "from": [0.92, 0.98], "to": [0.56, 0.42], "style": "dashed" },
       { "type": "point", "center": [0.5, 0.3333], "r": 0.07, "style": "dashed", "role": "main", "target": true }
     ],
-    "tip": { "ko": "길, 난간, 철길처럼 뻗어 나가는 선이 화살표를 따라 주인공으로 모이게 찍으세요." },
+    "tip": {
+      "ko": "길, 난간, 철길처럼 뻗어 나가는 선이 화살표를 따라 주인공으로 모이게 찍으세요.",
+      "en": "Shoot so roads, railings or tracks run along the arrows and meet at your subject."
+    },
     "examples": [],
-    "premium": false
+    "premium": false,
+    "aspect": "3:4",
+    "angle": "low",
+    "howTo": {
+      "ko": ["길·난간·철길 앞에서 폰을 낮게 들어요", "선이 화살표처럼 주인공에게 모이게", "광각(0.5배)이면 선이 더 길게 뻗어 보여요"],
+      "en": [
+        "Hold the phone low in front of a road, railing or track",
+        "Let the lines converge on the subject like arrows",
+        "With 0.5× wide, the lines stretch out even longer"
+      ]
+    }
   }
 ]

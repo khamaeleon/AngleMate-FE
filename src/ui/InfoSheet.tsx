@@ -1,5 +1,6 @@
 import { Image, Modal, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
-import { CAMERA_ANGLE_LABEL, type Template } from '../core/types';
+import type { Template } from '../core/types';
+import { useLang } from '../app/Lang';
 import { formatZoom } from '../core/zoom';
 import { GuideThumb } from '../overlay/GuideThumb';
 import { colors } from './theme';
@@ -17,6 +18,8 @@ const THUMB_W = 120;
 const THUMB_H = 160;
 
 export function InfoSheet({ template, categoryLabel, example, visible, onClose }: Props) {
+  const { t, pick, pickLines } = useLang();
+  const steps = template.howTo ? pickLines(template.howTo) : [];
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} />
@@ -29,22 +32,22 @@ export function InfoSheet({ template, categoryLabel, example, visible, onClose }
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.meta}>
-              {categoryLabel} · 추천 배율 {formatZoom(template.recommendedZoom)}
-              {template.aspect ? ` · 비율 ${template.aspect}` : ''}
+              {categoryLabel} · {t('info.zoom', { zoom: formatZoom(template.recommendedZoom) })}
+              {template.aspect ? ` · ${t('info.aspect', { aspect: template.aspect })}` : ''}
             </Text>
-            <Text style={styles.title}>{template.name.ko}</Text>
+            <Text style={styles.title}>{pick(template.name)}</Text>
             {template.angle ? (
               <View style={styles.angle}>
-                <Text style={styles.angleTxt}>카메라 {CAMERA_ANGLE_LABEL[template.angle].ko}</Text>
+                <Text style={styles.angleTxt}>{t('info.angle', { angle: t(`angle.${template.angle}`) })}</Text>
               </View>
             ) : null}
-            <Text style={styles.tip}>{template.tip.ko}</Text>
+            <Text style={styles.tip}>{pick(template.tip)}</Text>
           </View>
         </View>
-        {template.howTo && template.howTo.ko.length > 0 ? (
+        {steps.length > 0 ? (
           <View style={styles.howTo}>
-            <Text style={styles.howToTitle}>이렇게 찍어 보세요</Text>
-            {template.howTo.ko.map((line, i) => (
+            <Text style={styles.howToTitle}>{t('info.howTo')}</Text>
+            {steps.map((line, i) => (
               <View key={i} style={styles.step}>
                 <Text style={styles.stepNo}>{i + 1}</Text>
                 <Text style={styles.stepTxt}>{line}</Text>
@@ -53,7 +56,7 @@ export function InfoSheet({ template, categoryLabel, example, visible, onClose }
           </View>
         ) : null}
         <Pressable style={styles.close} onPress={onClose}>
-          <Text style={styles.closeTxt}>이 구도로 찍기</Text>
+          <Text style={styles.closeTxt}>{t('info.shoot')}</Text>
         </Pressable>
       </View>
     </Modal>

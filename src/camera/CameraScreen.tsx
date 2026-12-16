@@ -36,6 +36,7 @@ import { GuideCanvas } from '../overlay/GuideCanvas';
 import { exampleSources } from '../templates/exampleSources';
 import { ExampleControls } from '../ui/ExampleControls';
 import { InfoSheet } from '../ui/InfoSheet';
+import { useLang } from '../app/Lang';
 import { PhotoViewer } from '../ui/PhotoViewer';
 import { TemplateCarousel } from '../ui/TemplateCarousel';
 import { Toast, useToast } from '../ui/Toast';
@@ -66,8 +67,9 @@ export function CameraScreen() {
   const zoom = useCameraZoom(device, camera);
 
   const app = useAppData();
+  const { t: tr, pick, lang } = useLang();
   const { templates, categories, selected: template } = app;
-  const tabs = useMemo(() => categoryTabs(categories, templates), [categories, templates]);
+  const tabs = useMemo(() => categoryTabs(categories, templates, lang), [categories, templates, lang]);
   const [category, setCategory] = useState<Category | 'all'>('all');
   useEffect(() => {
     if (!tabs.some((t) => t.key === category)) setCategory('all');
@@ -112,8 +114,8 @@ export function CameraScreen() {
     Haptics.selectionAsync();
     if (position !== 'back') return;
     const z = zoom.applyRecommended(t.recommendedZoom);
-    const ratio = t.aspect ? ` · 비율 ${t.aspect}` : '';
-    showToast(`${t.name.ko} 구도의 추천 배율(${formatZoom(z)}${ratio})을 적용했어요`);
+    const ratio = t.aspect ? tr('camera.toastAspect', { aspect: t.aspect }) : '';
+    showToast(tr('camera.toastZoom', { name: pick(t.name), zoom: formatZoom(z), aspect: ratio }));
   };
 
   const flip = () => {
@@ -162,14 +164,14 @@ export function CameraScreen() {
     try {
       const { filePath } = await photoOutput.capturePhotoToFile({}, {});
       await saveCapturedPhoto(filePath, aspect);
-      showToast('앨범에 저장했어요');
+      showToast(tr('camera.saved'));
       app.recordUse(template.id);
       app.refreshPhotos();
     } catch (e) {
       if (e instanceof PhotoPermissionError) {
-        Alert.alert('사진 저장 권한이 필요해요', '설정에서 AngleMate의 사진 접근을 허용해 주세요.');
+        Alert.alert(tr('camera.saveDeniedTitle'), tr('camera.saveDeniedBody'));
       } else {
-        showToast('촬영에 실패했어요. 다시 시도해 주세요');
+        showToast(tr('camera.captureFailed'));
         if (__DEV__) console.warn('[capture]', e);
       }
     } finally {
@@ -180,10 +182,10 @@ export function CameraScreen() {
   if (!hasPermission) {
     return (
       <View style={[styles.center, { paddingTop: insets.top }]}>
-        <Text style={styles.permTitle}>카메라 권한이 필요해요</Text>
-        <Text style={styles.permBody}>구도 가이드를 카메라 화면 위에 보여주려면 카메라 접근을 허용해 주세요.</Text>
+        <Text style={styles.permTitle}>{tr('camera.permTitle')}</Text>
+        <Text style={styles.permBody}>{tr('camera.permBody')}</Text>
         <Pressable style={styles.permBtn} onPress={requestPermission}>
-          <Text style={styles.permBtnTxt}>권한 허용하기</Text>
+          <Text style={styles.permBtnTxt}>{tr('camera.permButton')}</Text>
         </Pressable>
       </View>
     );
@@ -209,7 +211,7 @@ export function CameraScreen() {
           />
         ) : (
           <View style={[StyleSheet.absoluteFill, styles.noDevice]}>
-            <Text style={styles.permBody}>카메라를 찾을 수 없어요</Text>
+            <Text style={styles.permBody}>{tr('camera.noDevice')}</Text>
           </View>
         )}
 
@@ -245,10 +247,10 @@ export function CameraScreen() {
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#fff', opacity: flash }]} />
 
         <View style={styles.topBar}>
-          <Pressable onPress={() => setAspect(nextAspect(aspect))} style={styles.topBtn} accessibilityLabel="비율 변경">
+          <Pressable onPress={() => setAspect(nextAspect(aspect))} style={styles.topBtn} accessibilityLabel={tr('camera.a11yAspect')}>
             <Text style={styles.topTxt}>{aspect}</Text>
           </Pressable>
-          <Pressable onPress={() => setInfoOpen(true)} style={styles.topBtn} accessibilityLabel="구도 설명">
+          <Pressable onPress={() => setInfoOpen(true)} style={styles.topBtn} accessibilityLabel={tr('camera.a11yInfo')}>
             <Ionicons name="information-circle-outline" size={30} color={colors.text} style={styles.topIcon} />
           </Pressable>
         </View>
@@ -288,7 +290,7 @@ export function CameraScreen() {
             onPress={() => setViewerIndex(0)}
             disabled={app.photos.length === 0}
             style={styles.lastPhoto}
-            accessibilityLabel="찍은 사진 보기"
+            accessibilityLabel={tr('camera.a11yPhotos')}
           >
             {app.photos[0] ? (
               <Image source={{ uri: app.photos[0] }} style={styles.lastPhotoImg} resizeMode="cover" />
@@ -296,10 +298,10 @@ export function CameraScreen() {
               <Ionicons name="images-outline" size={22} color={colors.textDim} />
             )}
           </Pressable>
-          <Pressable onPress={capture} disabled={busy || !device} style={styles.shutterOuter} accessibilityLabel="촬영">
+          <Pressable onPress={capture} disabled={busy || !device} style={styles.shutterOuter} accessibilityLabel={tr('camera.a11yShutter')}>
             <View style={[styles.shutterInner, busy && { opacity: 0.5 }]} />
           </Pressable>
-          <Pressable onPress={flip} style={styles.sideBtn} accessibilityLabel="카메라 전환">
+          <Pressable onPress={flip} style={styles.sideBtn} accessibilityLabel={tr('camera.a11yFlip')}>
             <Ionicons name="camera-reverse-outline" size={26} color={colors.text} />
           </Pressable>
         </View>
@@ -307,7 +309,7 @@ export function CameraScreen() {
 
       <InfoSheet
         template={template}
-        categoryLabel={categoryLabel(categories, template.category)}
+        categoryLabel={categoryLabel(categories, template.category, lang)}
         example={examples[0]}
         visible={infoOpen}
         onClose={() => setInfoOpen(false)}

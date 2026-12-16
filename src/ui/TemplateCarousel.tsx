@@ -4,6 +4,7 @@ import type { Category, Template } from '../core/types';
 import { GuideThumb } from '../overlay/GuideThumb';
 import { exampleThumb } from '../templates/exampleSources';
 import { colors } from './theme';
+import { useLang } from '../app/Lang';
 
 const CARD_W = 60;
 const CARD_H = 80;
@@ -20,6 +21,7 @@ type Props = {
 
 export function TemplateCarousel({ templates, tabs, selectedId, category, onCategory, onSelect }: Props) {
   const list = category === 'all' ? templates : templates.filter((t) => t.category === category);
+  const { t, pick } = useLang();
 
   return (
     <View>
@@ -40,7 +42,7 @@ export function TemplateCarousel({ templates, tabs, selectedId, category, onCate
           const selected = item.id === selectedId;
           const thumb = exampleThumb(item);
           return (
-            <Pressable onPress={() => onSelect(item)} style={styles.item} accessibilityLabel={`${item.name.ko} 구도`}>
+            <Pressable onPress={() => onSelect(item)} style={styles.item} accessibilityLabel={t('carousel.a11y', { name: pick(item.name) })}>
               <View style={[styles.card, selected && styles.cardSelected]}>
                 {thumb ? (
                   <>
@@ -52,7 +54,7 @@ export function TemplateCarousel({ templates, tabs, selectedId, category, onCate
                 <GuideThumb shapes={item.shapes} width={CARD_W} height={CARD_H} scale={0.5} />
               </View>
               <Text style={[styles.label, selected && styles.labelSelected]} numberOfLines={1}>
-                {item.name.ko}
+                {pick(item.name)}
               </Text>
             </Pressable>
           );

@@ -3,15 +3,18 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../ui/theme';
 import type { Tab } from './AppData';
+import { useLang } from './Lang';
+import type { StringKey } from '../core/i18n';
 
-const TABS: { key: Tab; label: string; icon: keyof typeof Ionicons.glyphMap; iconOn: keyof typeof Ionicons.glyphMap }[] = [
-  { key: 'home', label: '홈', icon: 'home-outline', iconOn: 'home' },
-  { key: 'camera', label: '카메라', icon: 'camera-outline', iconOn: 'camera' },
-  { key: 'my', label: '마이', icon: 'person-outline', iconOn: 'person' },
+const TABS: { key: Tab; label: StringKey; icon: keyof typeof Ionicons.glyphMap; iconOn: keyof typeof Ionicons.glyphMap }[] = [
+  { key: 'home', label: 'tab.home', icon: 'home-outline', iconOn: 'home' },
+  { key: 'camera', label: 'tab.camera', icon: 'camera-outline', iconOn: 'camera' },
+  { key: 'my', label: 'tab.my', icon: 'person-outline', iconOn: 'person' },
 ];
 
 export function TabBar({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
   const insets = useSafeAreaInsets();
+  const { t: tr } = useLang();
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
       {TABS.map((t) => {
@@ -23,10 +26,10 @@ export function TabBar({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
             style={styles.item}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            accessibilityLabel={t.label}
+            accessibilityLabel={tr(t.label)}
           >
             <Ionicons name={on ? t.iconOn : t.icon} size={24} color={on ? colors.accent : colors.textDim} />
-            <Text style={[styles.label, on && styles.labelOn]}>{t.label}</Text>
+            <Text style={[styles.label, on && styles.labelOn]}>{tr(t.label)}</Text>
           </Pressable>
         );
       })}

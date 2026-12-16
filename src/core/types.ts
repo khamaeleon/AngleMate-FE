@@ -61,12 +61,6 @@ export const TEMPLATE_ASPECTS: TemplateAspect[] = ['3:4', '1:1', '9:16'];
 /** low: 낮게 올려찍기 · eye: 눈높이 · high: 높이 들고 내려찍기 · top: 수직으로 내려찍기(탑뷰) */
 export type CameraAngle = 'low' | 'eye' | 'high' | 'top';
 export const CAMERA_ANGLES: CameraAngle[] = ['low', 'eye', 'high', 'top'];
-export const CAMERA_ANGLE_LABEL: Record<CameraAngle, { ko: string; en: string }> = {
-  low: { ko: '낮게 · 올려찍기', en: 'Low angle' },
-  eye: { ko: '눈높이', en: 'Eye level' },
-  high: { ko: '높이 · 내려찍기', en: 'High angle' },
-  top: { ko: '수직 탑뷰', en: 'Top-down' },
-};
 
 export type Size = { width: number; height: number };
 export type Rect = { x: number; y: number; width: number; height: number };

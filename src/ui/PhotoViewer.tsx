@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { FlatList, Image, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from './theme';
+import { useLang } from '../app/Lang';
 
 type Props = { photos: string[]; index: number | null; onClose: () => void };
 
@@ -9,6 +10,7 @@ type Props = { photos: string[]; index: number | null; onClose: () => void };
 export function PhotoViewer({ photos, index, onClose }: Props) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const { t } = useLang();
   return (
     <Modal visible={index !== null} animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.root}>
@@ -27,12 +29,12 @@ export function PhotoViewer({ photos, index, onClose }: Props) {
         <Pressable
           onPress={onClose}
           style={[styles.close, { top: insets.top + 8 }]}
-          accessibilityLabel="닫기"
+          accessibilityLabel={t('viewer.close')}
           hitSlop={8}
         >
           <Ionicons name="close" size={28} color={colors.text} />
         </Pressable>
-        {photos.length === 0 ? <Text style={styles.empty}>아직 찍은 사진이 없어요</Text> : null}
+        {photos.length === 0 ? <Text style={styles.empty}>{t('viewer.empty')}</Text> : null}
       </View>
     </Modal>
   );

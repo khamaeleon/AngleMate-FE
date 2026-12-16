@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from './theme';
+import { useLang } from '../app/Lang';
 
 type Props = {
   count: number;
@@ -13,11 +14,12 @@ const STEP = 0.25;
 
 /** 예시 사진 1~3장 중 하나를 프리뷰에 반투명으로 겹친다. 예시가 없는 템플릿에서는 렌더링하지 않는다. */
 export function ExampleControls({ count, index, opacity, onIndex, onOpacity }: Props) {
+  const { t } = useLang();
   if (count === 0) return null;
   return (
     <View style={styles.row}>
       <View style={styles.pill}>
-        <Text style={styles.label}>예시</Text>
+        <Text style={styles.label}>{t('example.label')}</Text>
         <Pressable onPress={() => onIndex(null)} style={[styles.chip, index === null && styles.chipOn]}>
           <Text style={styles.chipTxt}>✕</Text>
         </Pressable>

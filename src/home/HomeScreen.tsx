@@ -5,6 +5,7 @@ import { resolveTemplates } from '../core/history';
 import type { Template } from '../core/types';
 import { TemplateCard } from '../ui/TemplateCard';
 import { colors } from '../ui/theme';
+import { useLang } from '../app/Lang';
 
 const PAD = 16;
 const GAP = 12;
@@ -13,10 +14,11 @@ export function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { templates, categories, history, select, setTab } = useAppData();
+  const { t, pick } = useLang();
 
   const recent = resolveTemplates(history.recent, templates);
   const sections = categories
-    .map((c) => ({ id: c.id, name: c.name.ko, items: templates.filter((t) => t.category === c.id) }))
+    .map((c) => ({ id: c.id, name: pick(c.name), items: templates.filter((t) => t.category === c.id) }))
     .filter((s) => s.items.length > 0);
   const colW = (width - PAD * 2 - GAP) / 2;
 
@@ -28,11 +30,11 @@ export function HomeScreen() {
   return (
     <ScrollView style={styles.root} contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 24 }}>
       <Text style={styles.title}>AngleMate</Text>
-      <Text style={styles.subtitle}>구도를 고르면 카메라에 가이드가 깔려요</Text>
+      <Text style={styles.subtitle}>{t('home.subtitle')}</Text>
 
       {recent.length > 0 ? (
         <>
-          <Text style={styles.section}>최근에 쓴 구도</Text>
+          <Text style={styles.section}>{t('home.recent')}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
             {recent.map((t) => (
               <TemplateCard key={t.id} template={t} width={96} onPress={() => open(t)} />

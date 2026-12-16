@@ -1,5 +1,6 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Template } from '../core/types';
+import { useLang } from '../app/Lang';
 import { GuideThumb } from '../overlay/GuideThumb';
 import { exampleThumb } from '../templates/exampleSources';
 import { colors } from './theme';
@@ -10,20 +11,22 @@ type Props = { template: Template; width: number; caption?: string; showTip?: bo
 export function TemplateCard({ template, width, caption, showTip, onPress }: Props) {
   const height = Math.round((width * 4) / 3);
   const thumb = exampleThumb(template);
+  const { t, pick } = useLang();
+  const name = pick(template.name);
   return (
-    <Pressable onPress={onPress} style={{ width }} accessibilityLabel={`${template.name.ko} 구도로 찍기`}>
+    <Pressable onPress={onPress} style={{ width }} accessibilityLabel={t('card.a11y', { name })}>
       <View style={[styles.photo, { width, height }]}>
         {/* 안드로이드에서 absoluteFill 이면 cover 가 안 먹어서 크기를 직접 준다 */}
         {thumb ? <Image source={thumb} resizeMode="cover" style={{ position: 'absolute', width, height }} /> : null}
         <GuideThumb shapes={template.shapes} width={width} height={height} scale={0.6} />
       </View>
       <Text style={styles.name} numberOfLines={1}>
-        {template.name.ko}
+        {name}
         {caption ? <Text style={styles.caption}>  {caption}</Text> : null}
       </Text>
       {showTip ? (
         <Text style={styles.tip} numberOfLines={2}>
-          {template.tip.ko}
+          {pick(template.tip)}
         </Text>
       ) : null}
     </Pressable>

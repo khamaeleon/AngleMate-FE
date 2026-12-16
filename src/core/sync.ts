@@ -1,4 +1,5 @@
 import type { Category, CategoryInfo, Template } from './types';
+import { DEFAULT_LANG, pick, tr, type Lang } from './i18n';
 import { loadTemplates } from './validate';
 
 // AngleMate-BE 동기화 응답 처리 (순수 로직).
@@ -73,16 +74,17 @@ export type CategoryTab = { key: Category | 'all'; label: string };
  * 캐러셀 탭: '전체' + 템플릿이 하나라도 있는 카테고리 (카테고리 목록 순서).
  * 목록에 없는 카테고리의 템플릿이 오면 id 를 이름으로 써서 뒤에 붙인다.
  */
-export function categoryTabs(categories: CategoryInfo[], templates: Template[]): CategoryTab[] {
+export function categoryTabs(categories: CategoryInfo[], templates: Template[], lang: Lang = DEFAULT_LANG): CategoryTab[] {
   const used = new Set(templates.map((t) => t.category));
-  const tabs: CategoryTab[] = [{ key: 'all', label: '전체' }];
+  const tabs: CategoryTab[] = [{ key: 'all', label: tr(lang, 'category.all') }];
   for (const c of categories) {
-    if (used.delete(c.id)) tabs.push({ key: c.id, label: c.name.ko });
+    if (used.delete(c.id)) tabs.push({ key: c.id, label: pick(lang, c.name) });
   }
   for (const id of used) tabs.push({ key: id, label: id });
   return tabs;
 }
 
-export function categoryLabel(categories: CategoryInfo[], id: Category): string {
-  return categories.find((c) => c.id === id)?.name.ko ?? id;
+export function categoryLabel(categories: CategoryInfo[], id: Category, lang: Lang = DEFAULT_LANG): string {
+  const c = categories.find((x) => x.id === id);
+  return c ? pick(lang, c.name) : id;
 }
