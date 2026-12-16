@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ASPECTS, cropRectForImage, fitAspect, nextAspect, toView } from '../frame';
+import { ASPECTS, cropRectForImage, fitAspect, nextAspect, previewSize, toView } from '../frame';
 
 describe('fitAspect', () => {
   test('3:4 container + 3:4 aspect = whole container', () => {
@@ -44,4 +44,13 @@ test('nextAspect cycles 3:4 → 1:1 → 9:16 → 3:4', () => {
   assert.equal(nextAspect('3:4'), '1:1');
   assert.equal(nextAspect('1:1'), '9:16');
   assert.equal(nextAspect('9:16'), '3:4');
+});
+
+test('previewSize keeps 3:4 and leaves room for the controls', () => {
+  // 높이가 넉넉하면 화면 폭 그대로
+  assert.deepEqual(previewSize(390, 1000, 270), { width: 390, height: 520 });
+  // 탭바 때문에 높이가 모자라면 줄이고 폭도 3:4로
+  assert.deepEqual(previewSize(390, 717, 270), { width: 335, height: 447 });
+  // 아직 레이아웃 전(0)이면 폭 기준
+  assert.deepEqual(previewSize(390, 0, 270), { width: 390, height: 520 });
 });

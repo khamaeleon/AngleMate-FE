@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Animated,
+  BackHandler,
   Image,
   Pressable,
   StyleSheet,
@@ -24,7 +25,7 @@ import {
 import { useAppData } from '../app/AppData';
 import type { Box } from '../core/accuracy';
 import { isTransientCameraError } from '../core/cameraErrors';
-import { ASPECTS, fitAspect, nextAspect, type AspectKey } from '../core/frame';
+import { ASPECTS, fitAspect, nextAspect, previewSize, type AspectKey } from '../core/frame';
 import { categoryLabel, categoryTabs } from '../core/sync';
 import type { Category, Template, Vec } from '../core/types';
 import { formatZoom, nearestPreset } from '../core/zoom';
@@ -49,14 +50,20 @@ import { useIsAppActive } from './useIsAppActive';
 type Position = 'back' | 'front';
 
 // 초광각·광각·망원을 묶은 가상 디바이스를 요청해야 배율 전환 시 렌즈가 자동으로 바뀐다.
+// 프리뷰 아래 조작부(예시 토글·구도 캐러셀·셔터 줄)에 필요한 최소 높이
+const CONTROLS_MIN_H = 270;
+
 const BACK_LENSES: DeviceFilter = { physicalDevices: ['ultra-wide-angle', 'wide-angle', 'telephoto'] };
 
 export function CameraScreen() {
   const insets = useSafeAreaInsets();
   const { width: screenW } = useWindowDimensions();
+  // 이 화면이 실제로 받은 높이 (하단 탭바를 뺀 높이)
+  const [rootH, setRootH] = useState(0);
   // 프리뷰 영역 = 센서 원본 비율(3:4). 사진 프레임과 프리뷰가 1:1로 대응한다.
-  const camW = screenW;
-  const camH = Math.round((screenW * 4) / 3);
+  // 아래 조작부가 탭바에 가려지지 않도록 높이가 모자라면 프리뷰를 줄인다.
+  // 카메라 탭은 탭바가 없는 전체화면이라 아래 안전영역(홈 인디케이터)도 직접 비운다
+  const { width: camW, height: camH } = previewSize(screenW, rootH - insets.top - insets.bottom, CONTROLS_MIN_H);
 
   const [position, setPosition] = useState<Position>('back');
   const device = useCameraDevice(position, position === 'back' ? BACK_LENSES : undefined);
@@ -68,6 +75,15 @@ export function CameraScreen() {
 
   const app = useAppData();
   const { t: tr, pick, lang } = useLang();
+  const goHome = useCallback(() => app.setTab('home'), [app.setTab]);
+  // 안드로이드 뒤로가기: 앱을 닫지 않고 홈으로
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      goHome();
+      return true;
+    });
+    return () => sub.remove();
+  }, [goHome]);
   const { templates, categories, selected: template } = app;
   const tabs = useMemo(() => categoryTabs(categories, templates, lang), [categories, templates, lang]);
   const [category, setCategory] = useState<Category | 'all'>('all');
@@ -182,6 +198,9 @@ export function CameraScreen() {
   if (!hasPermission) {
     return (
       <View style={[styles.center, { paddingTop: insets.top }]}>
+        <Pressable onPress={goHome} style={[styles.backBtn, { top: insets.top + 4 }]} accessibilityLabel={tr('camera.a11yBack')} hitSlop={8}>
+          <Ionicons name="chevron-back" size={28} color={colors.text} />
+        </Pressable>
         <Text style={styles.permTitle}>{tr('camera.permTitle')}</Text>
         <Text style={styles.permBody}>{tr('camera.permBody')}</Text>
         <Pressable style={styles.permBtn} onPress={requestPermission}>
@@ -195,8 +214,11 @@ export function CameraScreen() {
   const exampleSource = exampleIndex !== null ? examples[exampleIndex] : undefined;
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
-      <View style={{ width: camW, height: camH, overflow: 'hidden' }}>
+    <View
+      style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
+      onLayout={(e) => setRootH(e.nativeEvent.layout.height)}
+    >
+      <View style={{ width: camW, height: camH, overflow: 'hidden', alignSelf: 'center' }}>
         {device ? (
           <Camera
             ref={camera}
@@ -247,9 +269,14 @@ export function CameraScreen() {
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#fff', opacity: flash }]} />
 
         <View style={styles.topBar}>
-          <Pressable onPress={() => setAspect(nextAspect(aspect))} style={styles.topBtn} accessibilityLabel={tr('camera.a11yAspect')}>
-            <Text style={styles.topTxt}>{aspect}</Text>
-          </Pressable>
+          <View style={styles.topLeft}>
+            <Pressable onPress={goHome} style={styles.topBtn} accessibilityLabel={tr('camera.a11yBack')} hitSlop={6}>
+              <Ionicons name="chevron-back" size={28} color={colors.text} style={styles.topIcon} />
+            </Pressable>
+            <Pressable onPress={() => setAspect(nextAspect(aspect))} style={styles.topBtn} accessibilityLabel={tr('camera.a11yAspect')}>
+              <Text style={styles.topTxt}>{aspect}</Text>
+            </Pressable>
+          </View>
           <Pressable onPress={() => setInfoOpen(true)} style={styles.topBtn} accessibilityLabel={tr('camera.a11yInfo')}>
             <Ionicons name="information-circle-outline" size={30} color={colors.text} style={styles.topIcon} />
           </Pressable>
@@ -336,6 +363,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 8,
   },
+  topLeft: { flexDirection: 'row', alignItems: 'center' },
+  backBtn: { position: 'absolute', left: 8, padding: 6 },
   topIcon: { textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 4 },
   topBtn: { minWidth: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
   topTxt: {

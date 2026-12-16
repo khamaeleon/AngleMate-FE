@@ -58,3 +58,15 @@ export function cropRectForImage(image: Size, aspect: number): Rect {
     height,
   };
 }
+
+/**
+ * 카메라 프리뷰 크기(센서 비율 3:4 유지). 화면 폭을 다 쓰되, 아래 조작부(캐러셀·셔터)가 들어갈
+ * 높이(controlsMin)를 남기지 못하면 높이에 맞춰 줄이고 폭도 비율대로 줄인다.
+ * availableH 를 아직 모르면(0) 폭 기준 크기를 돌려준다.
+ */
+export function previewSize(screenW: number, availableH: number, controlsMin: number): Size {
+  const fullH = Math.round((screenW * 4) / 3);
+  if (availableH <= 0) return { width: screenW, height: fullH };
+  const height = Math.max(0, Math.min(fullH, Math.floor(availableH - controlsMin)));
+  return { width: height === fullH ? screenW : Math.round((height * 3) / 4), height };
+}
