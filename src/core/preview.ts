@@ -1,0 +1,37 @@
+import type { Template } from './types';
+import { templateErrors } from './validate';
+
+// 어드민 웹 페이지가 iframe 으로 보내는 postMessage 의 type 값
+export const PREVIEW_MESSAGE_TYPE = 'anglemate-preview';
+
+export type PreviewMessage =
+  | { kind: 'select'; templateId: string }
+  | { kind: 'draft'; template: Template | null };
+
+// `?preview=1` 일 때만 미리보기 모드
+export function parsePreviewFlag(search: string): boolean {
+  return new URLSearchParams(search).get('preview') === '1';
+}
+
+// 받은 메시지는 전부 신뢰하지 않는다. 허용 origin 이 아니거나 형식이 이상하면 null.
+// templateId 와 draft 키가 함께 있으면 draft 키가 있는 쪽을 우선한다(편집 중 초안이 선택보다 최신).
+export function parsePreviewMessage(data: unknown, origin: string, allowedOrigin: string | null): PreviewMessage | null {
+  if (allowedOrigin === null || origin !== allowedOrigin) return null;
+  if (typeof data !== 'object' || data === null) return null;
+  const m = data as Record<string, unknown>;
+  if (m.type !== PREVIEW_MESSAGE_TYPE) return null;
+  if ('draft' in m) {
+    if (m.draft === null) return { kind: 'draft', template: null };
+    return templateErrors(m.draft).length === 0 ? { kind: 'draft', template: m.draft as Template } : null;
+  }
+  if (typeof m.templateId === 'string' && m.templateId !== '') return { kind: 'select', templateId: m.templateId };
+  return null;
+}
+
+// 같은 id 는 제자리 교체, 없으면 맨 앞에 추가. 입력 배열은 바꾸지 않는다.
+export function withDraft(templates: Template[], draft: Template | null): Template[] {
+  if (draft === null) return templates;
+  const i = templates.findIndex((t) => t.id === draft.id);
+  if (i < 0) return [draft, ...templates];
+  return templates.map((t, k) => (k === i ? draft : t));
+}
