@@ -46,6 +46,26 @@ export type Template = {
   /** 예시 사진 URL (원격). 비어 있으면 예시 오버레이를 숨긴다 */
   examples: string[];
   premium: boolean;
+  /** 추천 사진 비율. 구도를 고르면 이 비율로 바뀐다 (없으면 지금 비율 유지) */
+  aspect?: TemplateAspect;
+  /** 카메라 높이·방향 (아래서 올려찍기 등) */
+  angle?: CameraAngle;
+  /** 촬영 방법 추가 설명 (순서대로 한 줄씩) */
+  howTo?: { ko: string[]; en?: string[] };
+};
+
+/** 세로 촬영 기준 사진 비율 (frame.ts 의 ASPECTS 키와 같다) */
+export type TemplateAspect = '3:4' | '1:1' | '9:16';
+export const TEMPLATE_ASPECTS: TemplateAspect[] = ['3:4', '1:1', '9:16'];
+
+/** low: 낮게 올려찍기 · eye: 눈높이 · high: 높이 들고 내려찍기 · top: 수직으로 내려찍기(탑뷰) */
+export type CameraAngle = 'low' | 'eye' | 'high' | 'top';
+export const CAMERA_ANGLES: CameraAngle[] = ['low', 'eye', 'high', 'top'];
+export const CAMERA_ANGLE_LABEL: Record<CameraAngle, { ko: string; en: string }> = {
+  low: { ko: '낮게 · 올려찍기', en: 'Low angle' },
+  eye: { ko: '눈높이', en: 'Eye level' },
+  high: { ko: '높이 · 내려찍기', en: 'High angle' },
+  top: { ko: '수직 탑뷰', en: 'Top-down' },
 };
 
 export type Size = { width: number; height: number };

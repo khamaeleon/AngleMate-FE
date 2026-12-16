@@ -48,3 +48,16 @@ test('any snake_case category is accepted (list is server-managed), malformed on
     assert.deepEqual(templateErrors({ ...valid, category }), ['category must be snake_case'], String(category));
   }
 });
+
+test('aspect, angle and howTo are optional and accepted when well formed', () => {
+  const t = { ...valid, aspect: '9:16', angle: 'low', howTo: { ko: ['폰을 무릎 높이로', '발끝을 아래 선에'] } };
+  assert.deepEqual(templateErrors(t), []);
+});
+
+test('bad aspect, angle and howTo are rejected', () => {
+  assert.deepEqual(templateErrors({ ...valid, aspect: '4:3' }), ['aspect must be 3:4|1:1|9:16']);
+  assert.deepEqual(templateErrors({ ...valid, angle: 'side' }), ['angle must be low|eye|high|top']);
+  assert.deepEqual(templateErrors({ ...valid, howTo: { ko: ['ok', ' '] } }), ['howTo.ko must be 0..6 non-empty strings']);
+  assert.deepEqual(templateErrors({ ...valid, howTo: { ko: Array(7).fill('x') } }), ['howTo.ko must be 0..6 non-empty strings']);
+  assert.deepEqual(templateErrors({ ...valid, howTo: { ko: ['a'], en: [1] } }), ['howTo.en must be 0..6 non-empty strings']);
+});

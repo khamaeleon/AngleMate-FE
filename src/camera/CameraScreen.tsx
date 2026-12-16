@@ -94,6 +94,11 @@ export function CameraScreen() {
     if (focusTimer.current) clearTimeout(focusTimer.current);
   }, []);
 
+  // 구도에 추천 비율이 있으면 그 비율로 바꾼다 (사용자가 바꾼 비율은 다음 구도를 고를 때까지 유지)
+  useEffect(() => {
+    if (template.aspect) setAspect(template.aspect);
+  }, [template.id, template.aspect]);
+
   const frame = useMemo(() => fitAspect({ width: camW, height: camH }, ASPECTS[aspect]), [camW, camH, aspect]);
 
   const onCameraError = useCallback((e: Error) => {
@@ -107,7 +112,8 @@ export function CameraScreen() {
     Haptics.selectionAsync();
     if (position !== 'back') return;
     const z = zoom.applyRecommended(t.recommendedZoom);
-    showToast(`${t.name.ko} 구도의 추천 배율(${formatZoom(z)})을 적용했어요`);
+    const ratio = t.aspect ? ` · 비율 ${t.aspect}` : '';
+    showToast(`${t.name.ko} 구도의 추천 배율(${formatZoom(z)}${ratio})을 적용했어요`);
   };
 
   const flip = () => {

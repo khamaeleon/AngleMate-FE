@@ -76,6 +76,11 @@ export function WebScreen() {
     setExampleIndex((prev) => (prev === null ? null : 0));
   };
 
+  // 구도에 추천 비율이 있으면 그 비율로 (카메라 화면과 같은 규칙)
+  useEffect(() => {
+    if (template.aspect) setAspect(template.aspect);
+  }, [template.id, template.aspect]);
+
   const frame = useMemo(() => fitAspect({ width: camW, height: camH }, ASPECTS[aspect]), [camW, camH, aspect]);
   const examples = exampleSources(template);
   const exampleSource = exampleIndex !== null ? examples[exampleIndex] : undefined;

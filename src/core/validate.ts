@@ -1,10 +1,11 @@
-import type { Point, Shape, Template } from './types';
+import { CAMERA_ANGLES, TEMPLATE_ASPECTS, type Point, type Shape, type Template } from './types';
 
 // 템플릿 JSON 검증. 번들 JSON과 서버에서 받은 JSON 모두 이걸 통과해야 쓴다.
 // 잘못된 템플릿은 앱 전체를 죽이지 않고 걸러낸다.
 
 const ID_RE = /^[a-z0-9_]+$/;
 const STYLES = new Set(['solid', 'dashed']);
+const MAX_HOWTO = 6;
 
 const inUnit = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 1;
 const isPoint = (p: unknown): p is Point => Array.isArray(p) && p.length === 2 && inUnit(p[0]) && inUnit(p[1]);
@@ -59,6 +60,18 @@ export function templateErrors(t: unknown): string[] {
   if (!tpl.tip || typeof tpl.tip.ko !== 'string') errors.push('tip.ko required');
   if (!Array.isArray(tpl.examples) || !tpl.examples.every((u) => typeof u === 'string')) errors.push('examples must be string[]');
   if (typeof tpl.premium !== 'boolean') errors.push('premium must be boolean');
+  // 선택 필드: 없으면 통과, 있으면 형식 검사
+  if (tpl.aspect !== undefined && !TEMPLATE_ASPECTS.includes(tpl.aspect)) errors.push('aspect must be 3:4|1:1|9:16');
+  if (tpl.angle !== undefined && !CAMERA_ANGLES.includes(tpl.angle)) errors.push('angle must be low|eye|high|top');
+  if (tpl.howTo !== undefined) {
+    const lines = (v: unknown) =>
+      Array.isArray(v) && v.length <= MAX_HOWTO && v.every((s) => typeof s === 'string' && s.trim().length > 0);
+    if (!tpl.howTo || typeof tpl.howTo !== 'object' || !lines(tpl.howTo.ko)) {
+      errors.push(`howTo.ko must be 0..${MAX_HOWTO} non-empty strings`);
+    } else if (tpl.howTo.en !== undefined && !lines(tpl.howTo.en)) {
+      errors.push(`howTo.en must be 0..${MAX_HOWTO} non-empty strings`);
+    }
+  }
   if (!Array.isArray(tpl.shapes) || tpl.shapes.length === 0) {
     errors.push('shapes required');
   } else {
