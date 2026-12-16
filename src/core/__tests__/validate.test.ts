@@ -41,3 +41,10 @@ test('loadTemplates drops invalid and duplicate entries and reports them', () =>
 test('non-array input yields no templates', () => {
   assert.deepEqual(loadTemplates({ foo: 1 }), []);
 });
+
+test('any snake_case category is accepted (list is server-managed), malformed ones are not', () => {
+  assert.deepEqual(templateErrors({ ...valid, category: 'night_view' }), []);
+  for (const category of ['Night', '', 3, undefined]) {
+    assert.deepEqual(templateErrors({ ...valid, category }), ['category must be snake_case'], String(category));
+  }
+});

@@ -1,9 +1,9 @@
 import type { Point, Shape, Template } from './types';
 
-// 템플릿 JSON 검증. 번들 JSON과 (1.1부터) 서버에서 받은 JSON 모두 이걸 통과해야 쓴다.
+// 템플릿 JSON 검증. 번들 JSON과 서버에서 받은 JSON 모두 이걸 통과해야 쓴다.
 // 잘못된 템플릿은 앱 전체를 죽이지 않고 걸러낸다.
 
-const CATEGORIES = new Set(['basic', 'cafe', 'portrait', 'landscape']);
+const ID_RE = /^[a-z0-9_]+$/;
 const STYLES = new Set(['solid', 'dashed']);
 
 const inUnit = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 1;
@@ -48,10 +48,11 @@ export function templateErrors(t: unknown): string[] {
   const errors: string[] = [];
   if (!t || typeof t !== 'object') return ['template is not an object'];
   const tpl = t as Template;
-  if (typeof tpl.id !== 'string' || !/^[a-z0-9_]+$/.test(tpl.id)) errors.push('id must be snake_case');
+  if (typeof tpl.id !== 'string' || !ID_RE.test(tpl.id)) errors.push('id must be snake_case');
   if (!Number.isInteger(tpl.version) || tpl.version < 1) errors.push('version must be a positive integer');
   if (!tpl.name || typeof tpl.name.ko !== 'string' || typeof tpl.name.en !== 'string') errors.push('name.ko/en required');
-  if (!CATEGORIES.has(tpl.category)) errors.push('category invalid');
+  // 카테고리 목록은 서버가 관리한다. 형식만 보고, 존재 여부는 DB 외래키가 막는다
+  if (typeof tpl.category !== 'string' || !ID_RE.test(tpl.category)) errors.push('category must be snake_case');
   if (typeof tpl.recommendedZoom !== 'number' || tpl.recommendedZoom < 0.5 || tpl.recommendedZoom > 10) {
     errors.push('recommendedZoom must be within 0.5..10');
   }

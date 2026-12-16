@@ -28,6 +28,9 @@ export function useTargetFeedback(template: Template, frameAspect: number) {
     [target, frameAspect],
   );
 
+  /** 피사체 없음 상태로 즉시 되돌린다 (검출 소스가 꺼질 때) */
+  const reset = useCallback(() => setTracker(initialTracker), []);
+
   const prev = useRef<Status>('none');
   useEffect(() => {
     if (tracker.status === 'green' && prev.current !== 'green') {
@@ -39,5 +42,5 @@ export function useTargetFeedback(template: Template, frameAspect: number) {
   const highlight =
     target && tracker.status !== 'none' ? { index: target.index, color: STATUS_COLORS[tracker.status] } : undefined;
 
-  return { target, status: tracker.status, report, highlight };
+  return { target, status: tracker.status, report, reset, highlight };
 }

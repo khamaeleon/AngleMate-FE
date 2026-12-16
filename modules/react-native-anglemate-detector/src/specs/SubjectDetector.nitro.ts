@@ -2,7 +2,8 @@ import type { HybridObject } from 'react-native-nitro-modules'
 import type { Frame } from 'react-native-vision-camera'
 
 /**
- * 한 번의 검출 결과. 좌표는 "세로로 돌린(upright) 프레임" 기준 0~1.
+ * 한 번의 검출 결과. 좌표는 출력 방향으로 돌린(upright) 프레임 기준 0~1.
+ * 프레임의 orientation·isMirrored 를 반영하므로 프리뷰에 보이는 그대로다 (전면 카메라는 좌우 반전된 화면 기준).
  * found=false 면 이번에 사물을 찾지 못한 것 (x..height 는 0).
  */
 export interface DetectedSubject {

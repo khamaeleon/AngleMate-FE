@@ -1,7 +1,7 @@
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import type { CategoryTab } from '../core/sync';
 import type { Category, Template } from '../core/types';
 import { GuideCanvas } from '../overlay/GuideCanvas';
-import { CATEGORY_LABELS } from '../templates';
 import { exampleSources } from '../templates/exampleSources';
 import { colors } from './theme';
 
@@ -10,19 +10,21 @@ const CARD_H = 80;
 
 type Props = {
   templates: Template[];
+  /** '전체' + 카테고리 탭 (core/sync categoryTabs) */
+  tabs: CategoryTab[];
   selectedId: string;
   category: Category | 'all';
   onCategory: (c: Category | 'all') => void;
   onSelect: (t: Template) => void;
 };
 
-export function TemplateCarousel({ templates, selectedId, category, onCategory, onSelect }: Props) {
+export function TemplateCarousel({ templates, tabs, selectedId, category, onCategory, onSelect }: Props) {
   const list = category === 'all' ? templates : templates.filter((t) => t.category === category);
 
   return (
     <View>
       <View style={styles.tabs}>
-        {CATEGORY_LABELS.map((c) => (
+        {tabs.map((c) => (
           <Pressable key={c.key} onPress={() => onCategory(c.key)} hitSlop={6}>
             <Text style={[styles.tab, c.key === category && styles.tabActive]}>{c.label}</Text>
           </Pressable>

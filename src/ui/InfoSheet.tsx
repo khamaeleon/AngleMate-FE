@@ -2,11 +2,11 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Template } from '../core/types';
 import { formatZoom } from '../core/zoom';
 import { GuideCanvas } from '../overlay/GuideCanvas';
-import { CATEGORY_LABELS } from '../templates';
 import { colors } from './theme';
 
-export function InfoSheet({ template, visible, onClose }: { template: Template; visible: boolean; onClose: () => void }) {
-  const category = CATEGORY_LABELS.find((c) => c.key === template.category)?.label ?? '';
+type Props = { template: Template; categoryLabel: string; visible: boolean; onClose: () => void };
+
+export function InfoSheet({ template, categoryLabel, visible, onClose }: Props) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} />
@@ -18,7 +18,7 @@ export function InfoSheet({ template, visible, onClose }: { template: Template; 
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.meta}>
-              {category} · 추천 배율 {formatZoom(template.recommendedZoom)}
+              {categoryLabel} · 추천 배율 {formatZoom(template.recommendedZoom)}
             </Text>
             <Text style={styles.title}>{template.name.ko}</Text>
             <Text style={styles.tip}>{template.tip.ko}</Text>

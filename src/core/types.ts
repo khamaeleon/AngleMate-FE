@@ -29,7 +29,10 @@ export type Shape =
     }
   | { type: 'polygon'; points: Point[]; style: StrokeStyle; closed?: boolean };
 
-export type Category = 'basic' | 'cafe' | 'portrait' | 'landscape';
+/** 카테고리 id (서버 categories.id). 목록은 서버가 관리하므로 앱에 고정하지 않는다 */
+export type Category = string;
+
+export type CategoryInfo = { id: Category; name: { ko: string; en: string } };
 
 export type Template = {
   id: string;

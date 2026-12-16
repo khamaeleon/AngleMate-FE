@@ -13,31 +13,42 @@ import {
   type GestureResponderEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Camera, useCameraDevice, useCameraPermission, usePhotoOutput, type CameraRef } from 'react-native-vision-camera';
-import { ASPECTS, fitAspect, nextAspect, type AspectKey } from '../core/frame';
-import type { Category, Template, Vec } from '../core/types';
+import {
+  Camera,
+  useCameraDevice,
+  useCameraPermission,
+  usePhotoOutput,
+  type CameraRef,
+  type DeviceFilter,
+} from 'react-native-vision-camera';
 import type { Box } from '../core/accuracy';
 import { isTransientCameraError } from '../core/cameraErrors';
-import { availablePresets, formatZoom, nearestPreset, toRaw, zoomScale } from '../core/zoom';
+import { ASPECTS, fitAspect, nextAspect, type AspectKey } from '../core/frame';
+import { categoryLabel, categoryTabs } from '../core/sync';
+import type { Category, Template, Vec } from '../core/types';
+import { formatZoom, nearestPreset } from '../core/zoom';
+import { useDetectionSimulator } from '../feedback/useDetectionSimulator';
 import { useSubjectDetection } from '../feedback/useSubjectDetection';
 import { useTargetFeedback } from '../feedback/useTargetFeedback';
+import { BoxOutline, FrameMask } from '../overlay/FrameOverlays';
 import { GuideCanvas } from '../overlay/GuideCanvas';
 import { TEMPLATES } from '../templates';
-import { useTemplates } from '../templates/useTemplates';
-import { ExampleControls } from '../ui/ExampleControls';
 import { exampleSources } from '../templates/exampleSources';
+import { useCatalog } from '../templates/useCatalog';
+import { ExampleControls } from '../ui/ExampleControls';
 import { InfoSheet } from '../ui/InfoSheet';
 import { TemplateCarousel } from '../ui/TemplateCarousel';
-import { Toast } from '../ui/Toast';
+import { Toast, useToast } from '../ui/Toast';
 import { ZoomBar } from '../ui/ZoomBar';
 import { colors } from '../ui/theme';
 import { PhotoPermissionError, saveCapturedPhoto } from './capture';
+import { useCameraZoom } from './useCameraZoom';
 import { useIsAppActive } from './useIsAppActive';
 
 type Position = 'back' | 'front';
 
 // 초광각·광각·망원을 묶은 가상 디바이스를 요청해야 배율 전환 시 렌즈가 자동으로 바뀐다.
-const BACK_LENSES = { physicalDevices: ['ultra-wide-angle', 'wide-angle', 'telephoto'] } as const;
+const BACK_LENSES: DeviceFilter = { physicalDevices: ['ultra-wide-angle', 'wide-angle', 'telephoto'] };
 
 export function CameraScreen() {
   const insets = useSafeAreaInsets();
@@ -52,18 +63,21 @@ export function CameraScreen() {
   const photoOutput = usePhotoOutput();
   const camera = useRef<CameraRef>(null);
   const isActive = useIsAppActive();
+  const zoom = useCameraZoom(device, camera);
 
-  const templates = useTemplates();
+  const { templates, categories } = useCatalog();
+  const tabs = useMemo(() => categoryTabs(categories, templates), [categories, templates]);
   const [template, setTemplate] = useState<Template>(TEMPLATES[0]);
-  // 서버 목록으로 바뀌면 선택은 id 로 유지 (없어졌으면 첫 번째로)
+  // 목록이 바뀌면(캐시·서버) 선택은 id 로 유지 (없어졌으면 첫 번째로)
   useEffect(() => {
     setTemplate((cur) => templates.find((t) => t.id === cur.id) ?? templates[0]);
   }, [templates]);
   const [category, setCategory] = useState<Category | 'all'>('all');
+  useEffect(() => {
+    if (!tabs.some((t) => t.key === category)) setCategory('all');
+  }, [tabs, category]);
   const [aspect, setAspect] = useState<AspectKey>('3:4');
-  const [zoom, setZoom] = useState(1);
-  const [scale, setScale] = useState(1);
-  const [toast, setToast] = useState<{ msg: string | null; n: number }>({ msg: null, n: 0 });
+  const [toast, showToast] = useToast();
   const [infoOpen, setInfoOpen] = useState(false);
   // 예시 사진은 기본으로 켜 둔다(반투명). ✕를 누르면 템플릿을 바꿔도 꺼진 상태를 유지한다.
   const [exampleIndex, setExampleIndex] = useState<number | null>(0);
@@ -81,23 +95,8 @@ export function CameraScreen() {
     if (focusTimer.current) clearTimeout(focusTimer.current);
   }, []);
 
-  const minRaw = device?.minZoom ?? 1;
-  const maxRaw = device?.maxZoom ?? 1;
-  const presets = useMemo(() => availablePresets(minRaw, maxRaw, scale), [minRaw, maxRaw, scale]);
-  const rawZoom = toRaw(zoom, scale, minRaw, maxRaw);
   const frame = useMemo(() => fitAspect({ width: camW, height: camH }, ASPECTS[aspect]), [camW, camH, aspect]);
 
-  const showToast = (msg: string) => setToast((t) => ({ msg, n: t.n + 1 }));
-
-  // controller 는 onStarted 이후에만 생긴다. raw zoom ↔ 표시 배율 비율도 그때 읽는다.
-  // 카메라가 돌기 전에 zoom 을 보내면 Android 에서 취소되므로, 시작된 뒤에만 zoom 을 넘긴다.
-  const [started, setStarted] = useState(false);
-  const onStarted = useCallback(() => {
-    const c = camera.current?.controller;
-    setScale(zoomScale(c?.zoom, c?.displayableZoomFactor));
-    setStarted(true);
-  }, []);
-  const onStopped = useCallback(() => setStarted(false), []);
   const onCameraError = useCallback((e: Error) => {
     if (isTransientCameraError(e)) return;
     if (__DEV__) console.warn('[camera]', e);
@@ -108,38 +107,23 @@ export function CameraScreen() {
     setExampleIndex((prev) => (prev === null ? null : 0));
     Haptics.selectionAsync();
     if (position !== 'back') return;
-    const z = nearestPreset(t.recommendedZoom, presets);
-    setZoom(z);
+    const z = zoom.applyRecommended(t.recommendedZoom);
     showToast(`${t.name.ko} 구도의 추천 배율(${formatZoom(z)})을 적용했어요`);
   };
 
   const flip = () => {
     setPosition((p) => (p === 'back' ? 'front' : 'back'));
-    setZoom(1);
-    setScale(1);
+    zoom.reset();
   };
 
   // ── 실시간 구도 피드백 ──
   const feedback = useTargetFeedback(template, ASPECTS[aspect]);
-
-  // 개발 모드 시뮬레이터: 프리뷰를 길게 누르면 가짜 피사체가 생기고, 탭하면 그 위치로 옮겨진다.
-  // 네이티브 검출기 없이 색 전환·진동을 확인하기 위한 것 (다시 길게 누르면 꺼짐).
-  const [simBox, setSimBox] = useState<Box | null>(null);
-  const boxAt = (x: number, y: number): Box => {
-    const width = 0.2;
-    const height = (0.2 * frame.width) / frame.height;
-    return { x: (x - frame.x) / frame.width - width / 2, y: (y - frame.y) / frame.height - height / 2, width, height };
-  };
-  const onLongPressPreview = (e: GestureResponderEvent) => {
-    if (!__DEV__) return;
-    const { locationX: x, locationY: y } = e.nativeEvent;
-    setSimBox((b) => (b ? null : boxAt(x, y)));
-  };
-  const { report } = feedback;
+  const { report, reset: resetFeedback } = feedback;
+  const sim = useDetectionSimulator(frame, report, resetFeedback);
 
   // 실제 사물 검출 (네이티브 모듈). 시뮬레이터가 켜져 있으면 그쪽을 우선한다.
   const simOn = useRef(false);
-  simOn.current = simBox !== null;
+  simOn.current = sim.box !== null;
   const [detectedBox, setDetectedBox] = useState<Box | null>(null);
   const onDetected = useCallback(
     (box: Box | null) => {
@@ -149,28 +133,15 @@ export function CameraScreen() {
     },
     [report],
   );
-  const detectionOutput = useSubjectDetection(ASPECTS[aspect], position === 'front', onDetected);
+  const detectionOutput = useSubjectDetection(ASPECTS[aspect], onDetected);
   const outputs = useMemo(
     () => (detectionOutput ? [photoOutput, detectionOutput] : [photoOutput]),
     [photoOutput, detectionOutput],
   );
-  useEffect(() => {
-    if (!simBox) return;
-    const id = setInterval(() => report(simBox), 150);
-    return () => {
-      clearInterval(id);
-      report(null);
-      report(null);
-      report(null);
-    };
-  }, [simBox, report]);
 
   const onTapPreview = (e: GestureResponderEvent) => {
+    if (sim.onTap(e)) return;
     const { locationX: x, locationY: y } = e.nativeEvent;
-    if (simBox) {
-      setSimBox(boxAt(x, y));
-      return;
-    }
     setFocus({ x, y });
     camera.current?.focusTo({ x, y }).catch(() => {});
     if (focusTimer.current) clearTimeout(focusTimer.current);
@@ -224,9 +195,9 @@ export function CameraScreen() {
             isActive={isActive}
             device={device}
             outputs={outputs}
-            zoom={started ? rawZoom : undefined}
-            onStarted={onStarted}
-            onStopped={onStopped}
+            zoom={zoom.cameraZoom}
+            onStarted={zoom.onStarted}
+            onStopped={zoom.onStopped}
             onError={onCameraError}
           />
         ) : (
@@ -235,21 +206,9 @@ export function CameraScreen() {
           </View>
         )}
 
-        <Pressable style={StyleSheet.absoluteFill} onPress={onTapPreview} onLongPress={onLongPressPreview} delayLongPress={400} />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onTapPreview} onLongPress={sim.onLongPress} delayLongPress={400} />
 
-        {/* 선택한 비율 바깥은 어둡게 */}
-        {frame.y > 0 ? (
-          <>
-            <View pointerEvents="none" style={[styles.mask, { top: 0, left: 0, right: 0, height: frame.y }]} />
-            <View pointerEvents="none" style={[styles.mask, { bottom: 0, left: 0, right: 0, height: frame.y }]} />
-          </>
-        ) : null}
-        {frame.x > 0 ? (
-          <>
-            <View pointerEvents="none" style={[styles.mask, { top: 0, bottom: 0, left: 0, width: frame.x }]} />
-            <View pointerEvents="none" style={[styles.mask, { top: 0, bottom: 0, right: 0, width: frame.x }]} />
-          </>
-        ) : null}
+        <FrameMask frame={frame} />
 
         {exampleSource ? (
           <Image
@@ -273,35 +232,8 @@ export function CameraScreen() {
 
         {focus ? <View pointerEvents="none" style={[styles.focus, { left: focus.x - 36, top: focus.y - 36 }]} /> : null}
 
-        {__DEV__ && detectedBox && !simBox ? (
-          <View
-            pointerEvents="none"
-            style={[
-              styles.detectedBox,
-              {
-                left: frame.x + detectedBox.x * frame.width,
-                top: frame.y + detectedBox.y * frame.height,
-                width: detectedBox.width * frame.width,
-                height: detectedBox.height * frame.height,
-              },
-            ]}
-          />
-        ) : null}
-
-        {simBox ? (
-          <View
-            pointerEvents="none"
-            style={[
-              styles.simBox,
-              {
-                left: frame.x + simBox.x * frame.width,
-                top: frame.y + simBox.y * frame.height,
-                width: simBox.width * frame.width,
-                height: simBox.height * frame.height,
-              },
-            ]}
-          />
-        ) : null}
+        {__DEV__ && detectedBox && !sim.box ? <BoxOutline frame={frame} box={detectedBox} variant="detected" /> : null}
+        {sim.box ? <BoxOutline frame={frame} box={sim.box} variant="simulated" /> : null}
 
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#fff', opacity: flash }]} />
 
@@ -321,11 +253,16 @@ export function CameraScreen() {
 
         {position === 'back' ? (
           <View style={styles.zoomWrap}>
-            <ZoomBar presets={presets} value={zoom} recommended={nearestPreset(template.recommendedZoom, presets)} onChange={setZoom} />
+            <ZoomBar
+              presets={zoom.presets}
+              value={zoom.zoom}
+              recommended={nearestPreset(template.recommendedZoom, zoom.presets)}
+              onChange={zoom.setZoom}
+            />
           </View>
         ) : null}
 
-        <Toast message={toast.msg} nonce={toast.n} />
+        <Toast message={toast.message} nonce={toast.nonce} />
       </View>
 
       <View style={[styles.controls, { paddingBottom: Math.max(insets.bottom, 12) }]}>
@@ -338,6 +275,7 @@ export function CameraScreen() {
         />
         <TemplateCarousel
           templates={templates}
+          tabs={tabs}
           selectedId={template.id}
           category={category}
           onCategory={setCategory}
@@ -348,7 +286,12 @@ export function CameraScreen() {
         </Pressable>
       </View>
 
-      <InfoSheet template={template} visible={infoOpen} onClose={() => setInfoOpen(false)} />
+      <InfoSheet
+        template={template}
+        categoryLabel={categoryLabel(categories, template.category)}
+        visible={infoOpen}
+        onClose={() => setInfoOpen(false)}
+      />
     </View>
   );
 }
@@ -381,10 +324,7 @@ const styles = StyleSheet.create({
     textShadowRadius: 4,
   },
   noDevice: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
-  mask: { position: 'absolute', backgroundColor: colors.mask },
   focus: { position: 'absolute', width: 72, height: 72, borderWidth: 1.5, borderColor: colors.accent },
-  detectedBox: { position: 'absolute', borderWidth: 1, borderColor: '#00E5FF', borderRadius: 4 },
-  simBox: { position: 'absolute', borderWidth: 2, borderStyle: 'dashed', borderColor: '#FF2D95', borderRadius: 6 },
   zoomWrap: { position: 'absolute', left: 0, right: 0, bottom: 16 },
   controls: { flex: 1, justifyContent: 'space-evenly', paddingTop: 8 },
   shutterOuter: {

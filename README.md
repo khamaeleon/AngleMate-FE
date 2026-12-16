@@ -20,7 +20,12 @@ VisionCamera 는 네이티브 모듈이라 Expo Go 에서는 실행되지 않고
 ### 템플릿 API 연결
 
 `.env.example` 을 `.env` 로 복사하고 `EXPO_PUBLIC_API_URL` 에 AngleMate-BE 주소를 넣는다.
-앱은 번들 템플릿으로 바로 뜨고, API 응답이 오면 서버 목록으로 교체한다. 주소가 비었거나 오프라인이면 번들만 쓴다.
+앱은 번들 템플릿으로 바로 뜨고, 저장해 둔 목록(`template-catalog.json`)이 있으면 그걸로 바꾼 뒤
+서버에 `since=<cursor>` 로 바뀐 것만 요청해 반영·저장한다. 주소가 비었거나 오프라인이면 캐시(없으면 번들)를 쓴다.
+카테고리도 서버 `/v1/categories` 를 따른다 (템플릿이 있는 카테고리만 탭으로 보임).
+
+`src/core/validate.ts` 규칙을 바꾸면 `useCatalog.ts` 의 `CACHE_VERSION` 을 올린다 (예전 앱이 건너뛴 템플릿을 다시 받도록).
+`types.ts`·`validate.ts`·`templates.json` 은 BE 와 공유한다: 고친 뒤 BE 에서 `npm run sync-shared`.
 
 ## 구조
 
@@ -33,9 +38,12 @@ src/
     zoom.ts        raw zoom ↔ 표시 배율(0.5x/1x/2x…) 변환, 프리셋
     layout.ts      도형 → 그리기 명령(선/원/다각형/둥근 사각형)
     validate.ts    템플릿 JSON 검증 (잘못된 템플릿은 걸러냄)
-  templates/   templates.json (구도 15개) + 로더, useTemplates (API 동기화, 실패 시 번들)
-  overlay/     GuideCanvas — Skia 로 가이드 렌더링
-  camera/      CameraScreen, 촬영·크롭·앨범 저장
+    sync.ts        서버 동기화 응답 병합(since 증분), 카테고리 탭
+    accuracy.ts    실시간 피드백 판정 (검출 박스 ↔ 목표, 빨강/노랑/초록)
+  templates/   templates.json (구도 15개) + 기본 카테고리, useCatalog (로컬 캐시 + since 증분 동기화, 실패 시 캐시/번들)
+  feedback/    피사체 검출 Frame Output, 목표 판정 상태, 개발용 검출 시뮬레이터
+  overlay/     GuideCanvas — Skia 로 가이드 렌더링, 비율 마스크·박스 표시
+  camera/      CameraScreen, 배율 훅(useCameraZoom), 촬영·크롭·앨범 저장
   ui/          캐러셀, 배율 바, 토스트, 구도 설명 시트, 예시 오버레이 컨트롤
 ```
 
@@ -66,6 +74,5 @@ src/
 
 ## 다음 단계
 
-- 예시 사진 촬영 후 `examples` 에 URL 추가 (지금은 비어 있어 예시 컨트롤이 숨겨짐)
-- 템플릿 로컬 캐시 + `since` 증분 동기화 (지금은 실행할 때마다 전체 수신)
+- `premium` 템플릿: 결제 흐름이 생기면 잠금 표시·구매 유도 (지금은 데이터 필드만 있음)
 - 2단계: 피사체 검출 Frame Processor + 방향 안내·햅틱, 수평계

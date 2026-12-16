@@ -1,14 +1,75 @@
-import type { Template } from './types';
+import type { Category, CategoryInfo, Template } from './types';
 import { loadTemplates } from './validate';
 
+// AngleMate-BE 동기화 응답 처리 (순수 로직).
+// 앱은 템플릿 목록과 cursor 를 로컬에 저장해 두고, 다음 실행 때 since=cursor 로 바뀐 것만 받는다.
+
+/** 로컬에 저장하는 템플릿 목록. cursor 0 = 서버에서 받은 적 없음 (번들) */
+export type TemplateSet = { cursor: number; templates: Template[] };
+
+type OnInvalid = (id: string, errors: string[]) => void;
+
+const ID_RE = /^[a-z0-9_]+$/;
+const isCursor = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0;
+
 /**
- * AngleMate-BE GET /v1/templates 응답 → 유효한 템플릿 목록.
- * 응답이 이상하거나 쓸 수 있는 템플릿이 하나도 없으면 null (번들 템플릿 유지).
+ * GET /v1/templates?since=<current.cursor> 응답을 current 에 반영한다.
+ * - since=0(전체) 응답이면 목록을 통째로 바꾼다.
+ * - 증분 응답이면 바뀐 것은 제자리 교체, 새것은 뒤에 추가, removed 는 뺀다.
+ * 응답 형식이 이상하거나 결과가 비면 null (지금 목록 유지).
+ *
+ * 검증에 실패한 템플릿(새 도형 타입 등)은 건너뛴다. 앱이 업데이트돼 검증 규칙이 바뀌면
+ * 캐시 버전을 올려 전체를 다시 받는다 (useTemplates 의 CACHE_VERSION).
  */
-export function templatesFromSync(json: unknown, onInvalid?: (id: string, errors: string[]) => void): Template[] | null {
+export function applyTemplateSync(current: TemplateSet, json: unknown, onInvalid?: OnInvalid): TemplateSet | null {
   if (!json || typeof json !== 'object') return null;
-  const list = (json as { templates?: unknown }).templates;
+  const res = json as { cursor?: unknown; templates?: unknown; removed?: unknown };
+  if (!isCursor(res.cursor) || !Array.isArray(res.templates)) return null;
+  const changed = loadTemplates(res.templates, onInvalid);
+
+  if (current.cursor === 0) return changed.length > 0 ? { cursor: res.cursor, templates: changed } : null;
+
+  const removed = new Set(Array.isArray(res.removed) ? res.removed.filter((id) => typeof id === 'string') : []);
+  const byId = new Map(changed.map((t) => [t.id, t]));
+  const merged = current.templates.filter((t) => !removed.has(t.id)).map((t) => byId.get(t.id) ?? t);
+  const known = new Set(merged.map((t) => t.id));
+  for (const t of changed) if (!known.has(t.id)) merged.push(t);
+  return merged.length > 0 ? { cursor: Math.max(current.cursor, res.cursor), templates: merged } : null;
+}
+
+/** GET /v1/categories 응답 → 카테고리 목록. 이상하면 null */
+export function categoriesFromSync(json: unknown): CategoryInfo[] | null {
+  if (!json || typeof json !== 'object') return null;
+  const list = (json as { categories?: unknown }).categories;
   if (!Array.isArray(list)) return null;
-  const templates = loadTemplates(list, onInvalid);
-  return templates.length > 0 ? templates : null;
+  const out = list.filter(
+    (c): c is CategoryInfo =>
+      !!c &&
+      typeof c.id === 'string' &&
+      ID_RE.test(c.id) &&
+      !!c.name &&
+      typeof c.name.ko === 'string' &&
+      typeof c.name.en === 'string',
+  );
+  return out.length > 0 ? out : null;
+}
+
+export type CategoryTab = { key: Category | 'all'; label: string };
+
+/**
+ * 캐러셀 탭: '전체' + 템플릿이 하나라도 있는 카테고리 (카테고리 목록 순서).
+ * 목록에 없는 카테고리의 템플릿이 오면 id 를 이름으로 써서 뒤에 붙인다.
+ */
+export function categoryTabs(categories: CategoryInfo[], templates: Template[]): CategoryTab[] {
+  const used = new Set(templates.map((t) => t.category));
+  const tabs: CategoryTab[] = [{ key: 'all', label: '전체' }];
+  for (const c of categories) {
+    if (used.delete(c.id)) tabs.push({ key: c.id, label: c.name.ko });
+  }
+  for (const id of used) tabs.push({ key: id, label: id });
+  return tabs;
+}
+
+export function categoryLabel(categories: CategoryInfo[], id: Category): string {
+  return categories.find((c) => c.id === id)?.name.ko ?? id;
 }

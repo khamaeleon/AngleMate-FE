@@ -15,13 +15,19 @@ class HybridSubjectDetector: HybridSubjectDetectorSpec {
     lastRunAt = now
 
     guard let nativeFrame = frame as? any NativeFrame,
-          let pixelBuffer = CMSampleBufferGetImageBuffer(nativeFrame.sampleBuffer) else { return nil }
+          let sampleBuffer = nativeFrame.sampleBuffer,
+          let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return nil }
 
-    // 세로 촬영 기준 후면 카메라 버퍼는 오른쪽으로 누워 있다 → .right 로 돌려서 분석
+    // 버퍼는 센서 방향 그대로 온다. 프레임이 알려주는 회전·반전을 Vision 에 넘기면
+    // 결과 좌표가 출력(=프리뷰) 방향 기준이 된다. 전면 카메라의 좌우 반전도 여기서 처리된다.
+    let orientation = Self.cgOrientation(frame.orientation, mirrored: frame.isMirrored)
     let request = VNGenerateObjectnessBasedSaliencyImageRequest()
-    let handler = VNImageRequestHandler(cvPixelBuffer: pixelBuffer, orientation: .right)
-    let uprightWidth = Double(CVPixelBufferGetHeight(pixelBuffer))
-    let uprightHeight = Double(CVPixelBufferGetWidth(pixelBuffer))
+    let handler = VNImageRequestHandler(cvPixelBuffer: pixelBuffer, orientation: orientation)
+    let bufferWidth = Double(CVPixelBufferGetWidth(pixelBuffer))
+    let bufferHeight = Double(CVPixelBufferGetHeight(pixelBuffer))
+    let sideways = frame.orientation == .left || frame.orientation == .right
+    let uprightWidth = sideways ? bufferHeight : bufferWidth
+    let uprightHeight = sideways ? bufferWidth : bufferHeight
 
     do { try handler.perform([request]) } catch { return nil }
 
@@ -40,5 +46,15 @@ class HybridSubjectDetector: HybridSubjectDetectorSpec {
                            height: Double(b.height),
                            frameWidth: uprightWidth,
                            frameHeight: uprightHeight)
+  }
+
+  /// VisionCamera 의 CameraOrientation(+반전) → EXIF 방향 (VisionCamera 내부 변환과 같은 규칙)
+  private static func cgOrientation(_ o: CameraOrientation, mirrored: Bool) -> CGImagePropertyOrientation {
+    switch o {
+    case .up: return mirrored ? .upMirrored : .up
+    case .down: return mirrored ? .downMirrored : .down
+    case .left: return mirrored ? .leftMirrored : .left
+    case .right: return mirrored ? .rightMirrored : .right
+    }
   }
 }

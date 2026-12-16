@@ -42,7 +42,8 @@ function cropOfSensor(a: number, sensorAspect: number): Box {
 /**
  * 분석 프레임(세로로 돌린 상태) 좌표 → 사진 프레임 좌표.
  * 분석 스트림은 16:9 등 사진과 비율이 다를 수 있어서, 둘 다 센서의 가운데 영역이라고 보고 변환한다.
- * 전면 카메라는 프리뷰가 좌우 반전되므로 mirrored=true.
+ * mirrored=true 는 box 가 반전되지 않은 영상 기준일 때 프리뷰(반전) 기준으로 뒤집는다.
+ * 지금 네이티브 검출기는 이미 프리뷰 기준으로 돌려주므로 앱에서는 false 로 쓴다.
  */
 export function frameToPhoto(
   box: Box,

@@ -1,7 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text } from 'react-native';
 
-/** message 가 바뀔 때마다 잠깐 보였다 사라진다. key 를 바꿔 같은 문구도 다시 띄울 수 있다. */
+/** 같은 문구를 연달아 띄워도 다시 보이도록 nonce 를 함께 올린다 */
+export function useToast() {
+  const [toast, setToast] = useState<{ message: string | null; nonce: number }>({ message: null, nonce: 0 });
+  const show = useCallback((message: string) => setToast((t) => ({ message, nonce: t.nonce + 1 })), []);
+  return [toast, show] as const;
+}
+
+/** message 가 바뀔 때마다 잠깐 보였다 사라진다. nonce 를 바꿔 같은 문구도 다시 띄울 수 있다. */
 export function Toast({ message, nonce }: { message: string | null; nonce: number }) {
   const opacity = useRef(new Animated.Value(0)).current;
 

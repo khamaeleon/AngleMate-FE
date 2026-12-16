@@ -4,7 +4,7 @@
   "description": "AngleMate: on-device subject detection Frame Processor plugin (VisionCamera v5)",
   "main": "lib/index",
   "module": "lib/index",
-  "types": "lib/index.d.ts",
+  "types": "src/index.ts",
   "react-native": "src/index",
   "source": "src/index",
   "files": [
