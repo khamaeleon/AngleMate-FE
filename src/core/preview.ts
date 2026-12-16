@@ -8,6 +8,14 @@ export type PreviewMessage =
   | { kind: 'select'; templateId: string }
   | { kind: 'draft'; template: Template | null };
 
+/**
+ * 앱 → 어드민: 메시지 리스너를 붙였으니 마지막 선택·초안을 다시 보내 달라는 신호.
+ * (웹은 그래픽 엔진 wasm 을 받은 뒤에야 리스너가 붙어서, 그 전에 온 메시지는 사라진다)
+ */
+export function readyMessage(): { type: typeof PREVIEW_MESSAGE_TYPE; ready: true } {
+  return { type: PREVIEW_MESSAGE_TYPE, ready: true };
+}
+
 // `?preview=1` 일 때만 미리보기 모드
 export function parsePreviewFlag(search: string): boolean {
   return new URLSearchParams(search).get('preview') === '1';
@@ -20,6 +28,8 @@ export function parsePreviewMessage(data: unknown, origin: string, allowedOrigin
   if (typeof data !== 'object' || data === null) return null;
   const m = data as Record<string, unknown>;
   if (m.type !== PREVIEW_MESSAGE_TYPE) return null;
+  // 준비 신호는 앱 → 어드민 방향뿐. 앱이 받는 명령이 아니다
+  if ('ready' in m) return null;
   if ('draft' in m) {
     if (m.draft === null) return { kind: 'draft', template: null };
     return templateErrors(m.draft).length === 0 ? { kind: 'draft', template: m.draft as Template } : null;

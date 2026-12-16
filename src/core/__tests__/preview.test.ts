@@ -1,7 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import raw from '../../templates/templates.json';
-import { parsePreviewFlag, parsePreviewMessage, resolvePendingSelect, withDraft, PREVIEW_MESSAGE_TYPE } from '../preview';
+import { parsePreviewFlag, parsePreviewMessage, readyMessage, resolvePendingSelect, withDraft, PREVIEW_MESSAGE_TYPE } from '../preview';
 import { loadTemplates } from '../validate';
 
 const all = loadTemplates(raw);
@@ -65,5 +65,13 @@ describe('preview', () => {
     assert.deepEqual(resolvePendingSelect('server_only', all), { apply: null, pending: 'server_only' });
     const synced = [...all, { ...all[0], id: 'server_only' }];
     assert.deepEqual(resolvePendingSelect('server_only', synced), { apply: 'server_only', pending: null });
+  });
+
+  test('ready message (app → admin) has the preview type and is ignored by the app parser', () => {
+    const r = readyMessage();
+    assert.deepEqual(r, { type: PREVIEW_MESSAGE_TYPE, ready: true });
+    assert.equal(msg(r), null);
+    // 준비 신호에 다른 키가 섞여도 앱 쪽에선 명령으로 받지 않는다
+    assert.equal(msg({ ...r, templateId: 'thirds' }), null);
   });
 });

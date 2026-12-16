@@ -94,6 +94,14 @@ EXPO_PUBLIC_API_URL=https://anglemate.api.adpilot.co.kr npx expo start --web --p
 주소에 `?preview=1` 을 붙이면 미리보기 모드가 되어, 어드민(AngleMate-BE `/admin`) 이 보내는
 postMessage(템플릿 선택·편집 중 초안)를 받는다. 검증에 실패한 초안은 무시하고 마지막 정상 초안을 유지한다.
 어드민은 이 웹 주소(`WEB_APP_URL`, 기본 `https://anglemate.adpilot.co.kr`)를 휴대폰 틀 iframe 으로 띄운다.
+메시지는 `EXPO_PUBLIC_API_URL` 의 origin 에서 온 것만 받는다(어드민 = API 서버). 그래서 BE 의 `npm run dev:local`(3100) 어드민으로
+미리보기하려면 웹도 그 주소로 띄워야 한다 — 다르면 origin 불일치로 메시지를 무시해 미리보기가 템플릿을 따라오지 않는다:
+
+```sh
+EXPO_PUBLIC_API_URL=http://localhost:3100 npx expo start --web --port 8081
+```
+
+리스너를 붙이면(그래픽 엔진 로딩 뒤) 앱이 부모 창에 `{ type: 'anglemate-preview', ready: true }` 를 보내고, 어드민은 마지막 선택·초안을 다시 보낸다.
 
 ### 배포 (서버)
 
