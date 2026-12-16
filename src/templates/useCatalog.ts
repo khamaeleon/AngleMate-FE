@@ -1,7 +1,7 @@
-import { File, Paths } from 'expo-file-system';
 import { useEffect, useState } from 'react';
 import { applyTemplateSync, categoriesFromSync, type TemplateSet } from '../core/sync';
 import type { CategoryInfo, Template } from '../core/types';
+import { catalogStore } from './catalogStore';
 import { DEFAULT_CATEGORIES, TEMPLATES } from './index';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
@@ -18,15 +18,11 @@ export type Catalog = { templates: Template[]; categories: CategoryInfo[] };
 
 const BUNDLED: Catalog = { templates: TEMPLATES, categories: DEFAULT_CATEGORIES };
 
-function cacheFile(): File {
-  return new File(Paths.document, 'template-catalog.json');
-}
-
 async function readCache(): Promise<Cache | null> {
   try {
-    const f = cacheFile();
-    if (!f.exists) return null;
-    const c = JSON.parse(await f.text()) as Partial<Cache>;
+    const text = await catalogStore().read();
+    if (text === null) return null;
+    const c = JSON.parse(text) as Partial<Cache>;
     if (c.version !== CACHE_VERSION || typeof c.cursor !== 'number' || !Array.isArray(c.templates)) return null;
     if (c.templates.length === 0 || !Array.isArray(c.categories)) return null;
     return c as Cache;
@@ -37,9 +33,7 @@ async function readCache(): Promise<Cache | null> {
 
 async function writeCache(c: Cache): Promise<void> {
   try {
-    const f = cacheFile();
-    if (!f.exists) f.create();
-    await f.write(JSON.stringify(c));
+    await catalogStore().write(JSON.stringify(c));
   } catch (e) {
     if (__DEV__) console.warn('[catalog] cache write failed', e);
   }
@@ -54,8 +48,10 @@ async function getJson(path: string, signal: AbortSignal): Promise<unknown> {
  * 템플릿·카테고리 목록.
  * 1) 번들로 바로 시작 → 2) 저장해 둔 캐시가 있으면 교체 → 3) AngleMate-BE 에서 since=cursor 로 바뀐 것만 받아 반영·저장.
  * API 주소가 없거나 실패하면(오프라인 등) 1·2 단계 결과를 그대로 쓴다.
+ * `cache: false`(어드민 미리보기)면 캐시를 읽지도 쓰지도 않고 since=0 으로 서버 전체를 받는다.
  */
-export function useCatalog(): Catalog {
+export function useCatalog(options?: { cache?: boolean }): Catalog {
+  const useCache = options?.cache ?? true;
   const [catalog, setCatalog] = useState<Catalog>(BUNDLED);
 
   useEffect(() => {
@@ -63,7 +59,7 @@ export function useCatalog(): Catalog {
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     (async () => {
-      const cached = await readCache();
+      const cached = useCache ? await readCache() : null;
       if (ctrl.signal.aborted) return;
       if (cached) setCatalog({ templates: cached.templates, categories: cached.categories });
       if (!API_URL) return;
@@ -82,7 +78,7 @@ export function useCatalog(): Catalog {
 
       const templates = next ? next.templates : current.templates;
       setCatalog({ templates, categories });
-      if (next) await writeCache({ version: CACHE_VERSION, cursor: next.cursor, templates, categories });
+      if (next && useCache) await writeCache({ version: CACHE_VERSION, cursor: next.cursor, templates, categories });
     })()
       .catch(() => {})
       .finally(() => clearTimeout(timer));
@@ -91,7 +87,7 @@ export function useCatalog(): Catalog {
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, []);
+  }, [useCache]);
 
   return catalog;
 }
