@@ -1,0 +1,16 @@
+node_modules
+android
+ios
+dist
+web-dist
+.expo
+.test-dist
+.git
+.idea
+.claude
+.env
+.env*.local
+*.apk
+*.log
+# canvaskit.wasm 은 이미지 빌드 중 npm run web:prepare 가 만든다
+public/canvaskit.wasm

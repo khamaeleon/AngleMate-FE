@@ -76,3 +76,35 @@ src/
 
 - `premium` 템플릿: 결제 흐름이 생기면 잠금 표시·구매 유도 (지금은 데이터 필드만 있음)
 - 2단계: 피사체 검출 Frame Processor + 방향 안내·햅틱, 수평계
+
+## 웹 버전
+
+네이티브 카메라 대신 예시 사진 위에 같은 `GuideCanvas` 로 가이드를 그린다(`Platform.OS === 'web'`).
+Skia 웹은 `canvaskit.wasm` 이 필요하고 git 에는 넣지 않는다 — 먼저 `npm run web:prepare` 로 `public/` 에 만든다.
+
+### 로컬 개발
+
+```sh
+npm run web:prepare
+EXPO_PUBLIC_API_URL=https://anglemate.api.adpilot.co.kr npx expo start --web --port 8081
+```
+
+### 어드민 미리보기
+
+주소에 `?preview=1` 을 붙이면 미리보기 모드가 되어, 어드민(AngleMate-BE `/admin`) 이 보내는
+postMessage(템플릿 선택·편집 중 초안)를 받는다. 검증에 실패한 초안은 무시하고 마지막 정상 초안을 유지한다.
+어드민은 이 웹 주소(`WEB_APP_URL`, 기본 `https://anglemate.adpilot.co.kr`)를 휴대폰 틀 iframe 으로 띄운다.
+
+### 배포 (서버)
+
+```sh
+docker compose up -d --build          # 이미지 빌드(npm ci → web:prepare → expo export -p web) 후 127.0.0.1:8081 에 띄움
+sudo cp deploy/nginx-anglemate-web.conf /etc/nginx/conf.d/
+sudo nginx -t && sudo systemctl reload nginx   # anglemate.adpilot.co.kr → 127.0.0.1:8081
+```
+
+- `EXPO_PUBLIC_API_URL`(기본 `https://anglemate.api.adpilot.co.kr`)은 빌드 때 번들에 들어간다. 바꾸면 다시 빌드.
+- `WEB_PORT`(기본 8081)·`WEB_BIND`(기본 127.0.0.1)는 환경변수나 `.env` 로 바꾼다. 포트를 바꾸면 호스트 nginx 설정의 포트도 맞춘다.
+- 컨테이너 nginx: SPA 대체(index.html), `_expo/static` 1년 immutable 캐시, index.html 무캐시, `canvaskit.wasm` 은 `application/wasm`.
+- 참고: 이 설정은 Docker 가 없는 환경에서 작성해 `docker compose build` 자체는 실행해 보지 못했다.
+  Dockerfile 과 같은 명령(`npm ci` → `npm run web:prepare` → `npx expo export -p web`)을 깨끗한 클론에서 돌려 `web-dist/index.html`·`canvaskit.wasm` 생성만 확인했다.
