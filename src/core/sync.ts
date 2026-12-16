@@ -16,6 +16,8 @@ const isCursor = (n: unknown): n is number => typeof n === 'number' && Number.is
  * GET /v1/templates?since=<current.cursor> 응답을 current 에 반영한다.
  * - since=0(전체) 응답이면 목록을 통째로 바꾼다.
  * - 증분 응답이면 바뀐 것은 제자리 교체, 새것은 뒤에 추가, removed 는 뺀다.
+ * - 응답에 order(공개 템플릿 id 전체의 표시 순서)가 있으면 그 순서로 정렬한다. 순서만 바꾼 경우는
+ *   바뀐 행이 없어 order 로만 알 수 있다. order 에 없는 id 는 원래 상대 순서대로 맨 뒤에 둔다.
  * 응답 형식이 이상하거나 결과가 비면 null (지금 목록 유지).
  *
  * 검증에 실패한 템플릿(새 도형 타입 등)은 건너뛴다. 앱이 업데이트돼 검증 규칙이 바뀌면
@@ -23,18 +25,29 @@ const isCursor = (n: unknown): n is number => typeof n === 'number' && Number.is
  */
 export function applyTemplateSync(current: TemplateSet, json: unknown, onInvalid?: OnInvalid): TemplateSet | null {
   if (!json || typeof json !== 'object') return null;
-  const res = json as { cursor?: unknown; templates?: unknown; removed?: unknown };
+  const res = json as { cursor?: unknown; templates?: unknown; removed?: unknown; order?: unknown };
   if (!isCursor(res.cursor) || !Array.isArray(res.templates)) return null;
   const changed = loadTemplates(res.templates, onInvalid);
 
-  if (current.cursor === 0) return changed.length > 0 ? { cursor: res.cursor, templates: changed } : null;
+  if (current.cursor === 0) {
+    return changed.length > 0 ? { cursor: res.cursor, templates: sortByOrder(changed, res.order) } : null;
+  }
 
   const removed = new Set(Array.isArray(res.removed) ? res.removed.filter((id) => typeof id === 'string') : []);
   const byId = new Map(changed.map((t) => [t.id, t]));
   const merged = current.templates.filter((t) => !removed.has(t.id)).map((t) => byId.get(t.id) ?? t);
   const known = new Set(merged.map((t) => t.id));
   for (const t of changed) if (!known.has(t.id)) merged.push(t);
-  return merged.length > 0 ? { cursor: Math.max(current.cursor, res.cursor), templates: merged } : null;
+  return merged.length > 0 ? { cursor: Math.max(current.cursor, res.cursor), templates: sortByOrder(merged, res.order) } : null;
+}
+
+/** order(id 배열) 순으로 정렬. order 가 이상하면 그대로. order 에 없는 것은 원래 순서대로 뒤에 (안정 정렬) */
+function sortByOrder(templates: Template[], order: unknown): Template[] {
+  if (!Array.isArray(order) || !order.every((id) => typeof id === 'string')) return templates;
+  const rank = new Map(order.map((id: string, i) => [id, i]));
+  const at = (t: Template) => rank.get(t.id) ?? Infinity;
+  // 둘 다 order 밖이면 Infinity - Infinity = NaN → 0 (원래 순서 유지)
+  return [...templates].sort((a, b) => at(a) - at(b) || 0);
 }
 
 /** GET /v1/categories 응답 → 카테고리 목록. 이상하면 null */

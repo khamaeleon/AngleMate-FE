@@ -11,6 +11,11 @@ const ids = (s: TemplateSet | null) => s?.templates.map((t) => t.id);
 const edit = (t: Template, over: Partial<Template>): Template => ({ ...t, ...over });
 
 describe('applyTemplateSync: full (since=0)', () => {
+  test('full response follows order too', () => {
+    const res = applyTemplateSync(bundled, { cursor: 15, templates: raw.slice(0, 2), removed: [], order: [all[1].id, all[0].id] });
+    assert.deepEqual(ids(res), [all[1].id, all[0].id]);
+  });
+
   test('valid response replaces the list and takes the cursor', () => {
     const res = applyTemplateSync(bundled, { cursor: 15, templates: raw.slice(0, 3), removed: [] });
     assert.equal(res?.cursor, 15);
@@ -63,6 +68,25 @@ describe('applyTemplateSync: incremental', () => {
 
   test('removing everything returns null', () => {
     assert.equal(applyTemplateSync(cached, { cursor: 30, templates: [], removed: [a.id, b.id, c.id] }), null);
+  });
+
+  test('order-only response reorders the cached list', () => {
+    const res = applyTemplateSync(cached, { cursor: 20, templates: [], removed: [], order: [c.id, a.id, b.id] });
+    assert.deepEqual(ids(res), [c.id, a.id, b.id]);
+    assert.equal(res?.cursor, 20);
+  });
+
+  test('order: unknown ids ignored, ids missing from order keep relative position at the end', () => {
+    const fresh = all[5];
+    const res = applyTemplateSync(cached, { cursor: 21, templates: [fresh], removed: [], order: ['ghost', b.id, fresh.id] });
+    assert.deepEqual(ids(res), [b.id, fresh.id, a.id, c.id]);
+  });
+
+  test('malformed order is ignored', () => {
+    for (const order of ['x', [1, 2], null]) {
+      const res = applyTemplateSync(cached, { cursor: 20, templates: [], removed: [], order });
+      assert.deepEqual(ids(res), [a.id, b.id, c.id]);
+    }
   });
 });
 
