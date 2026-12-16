@@ -1,7 +1,7 @@
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { CategoryTab } from '../core/sync';
 import type { Category, Template } from '../core/types';
-import { GuideCanvas } from '../overlay/GuideCanvas';
+import { GuideThumb } from '../overlay/GuideThumb';
 import { exampleSources } from '../templates/exampleSources';
 import { colors } from './theme';
 
@@ -49,7 +49,7 @@ export function TemplateCarousel({ templates, tabs, selectedId, category, onCate
                     <View style={[StyleSheet.absoluteFill, styles.dim]} />
                   </>
                 ) : null}
-                <GuideCanvas shapes={item.shapes} width={CARD_W} height={CARD_H} scale={0.5} />
+                <GuideThumb shapes={item.shapes} width={CARD_W} height={CARD_H} scale={0.5} />
               </View>
               <Text style={[styles.label, selected && styles.labelSelected]} numberOfLines={1}>
                 {item.name.ko}

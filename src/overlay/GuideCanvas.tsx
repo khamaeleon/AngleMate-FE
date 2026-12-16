@@ -1,9 +1,10 @@
 import { Canvas, Circle, DashPathEffect, Line, Path, RoundedRect, vec } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
 import { View } from 'react-native';
-import { layoutShapes, svgPath, type Primitive, type Weight } from '../core/layout';
+import { layoutShapes, svgPath, type Primitive } from '../core/layout';
 import type { Shape } from '../core/types';
 import { colors } from '../ui/theme';
+import { DASH, LIT_STROKE, OPACITY, STROKE } from './guideStyle';
 
 type Props = {
   shapes: Shape[];
@@ -16,9 +17,6 @@ type Props = {
   highlight?: { index: number; color: string };
 };
 
-const STROKE: Record<Weight, number> = { grid: 1, normal: 1.75, strong: 2.5 };
-const OPACITY: Record<Weight, number> = { grid: 0.45, normal: 0.95, strong: 1 };
-
 /** 템플릿 도형을 프리뷰 위에 그린다. 저장되는 사진에는 들어가지 않는다(별도 레이어). */
 export function GuideCanvas({ shapes, width, height, scale = 1, color = colors.guide, highlight }: Props) {
   const prims = useMemo(() => layoutShapes(shapes, { x: 0, y: 0, width, height }), [shapes, width, height]);
@@ -28,13 +26,13 @@ export function GuideCanvas({ shapes, width, height, scale = 1, color = colors.g
     const lit = litColor !== undefined;
     const paint = {
       style: 'stroke' as const,
-      strokeWidth: (lit ? 4 : STROKE[p.weight]) * scale,
+      strokeWidth: (lit ? LIT_STROKE : STROKE[p.weight]) * scale,
       strokeCap: 'round' as const,
       strokeJoin: 'round' as const,
       color: litColor ?? color,
       opacity: lit ? 1 : OPACITY[p.weight],
     };
-    const dash = p.dashed ? <DashPathEffect intervals={[8 * scale, 6 * scale]} /> : null;
+    const dash = p.dashed ? <DashPathEffect intervals={[DASH[0] * scale, DASH[1] * scale]} /> : null;
     switch (p.kind) {
       case 'line':
         return (

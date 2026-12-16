@@ -1,7 +1,7 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Template } from '../core/types';
 import { formatZoom } from '../core/zoom';
-import { GuideCanvas } from '../overlay/GuideCanvas';
+import { GuideThumb } from '../overlay/GuideThumb';
 import { colors } from './theme';
 
 type Props = { template: Template; categoryLabel: string; visible: boolean; onClose: () => void };
@@ -14,7 +14,7 @@ export function InfoSheet({ template, categoryLabel, visible, onClose }: Props) 
         <View style={styles.handle} />
         <View style={styles.row}>
           <View style={styles.thumb}>
-            <GuideCanvas shapes={template.shapes} width={90} height={120} scale={0.7} />
+            <GuideThumb shapes={template.shapes} width={90} height={120} scale={0.7} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.meta}>
