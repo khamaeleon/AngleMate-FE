@@ -17,6 +17,18 @@ npx expo run:android --device
 
 VisionCamera 는 네이티브 모듈이라 Expo Go 에서는 실행되지 않고 dev build 가 필요하다.
 
+### 테스트 APK 만들기
+
+```sh
+npm run apk -- 0.1.1     # 버전(숫자.숫자.숫자)
+```
+
+`app.json` 의 `version` 을 넣은 버전으로, `android.versionCode` 를 1 올린 뒤 `expo prebuild -p android` 로 `android/` 를 맞추고
+릴리스 APK 를 빌드해 `dist/anglemate-<버전>-release.apk` 에 저장한다. 서버 주소는 `.env` 의 `EXPO_PUBLIC_API_URL`(셸 값은 무시).
+빌드 뒤 APK 버전과 JS 번들 속 서버 주소를 확인한다. 서명은 디버그 키라 테스트 배포용이다(스토어용 아님).
+만든 파일은 BE 어드민 'APK 배포' 메뉴에 같은 버전으로 올리면 `https://anglemate.api.adpilot.co.kr/download` 에서 받을 수 있다.
+바뀐 `app.json` 은 커밋해 둔다.
+
 ### 템플릿 API 연결
 
 `.env.example` 을 `.env` 로 복사하고 `EXPO_PUBLIC_API_URL` 에 AngleMate-BE 주소를 넣는다.

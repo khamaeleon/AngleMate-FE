@@ -111,5 +111,13 @@
     "trailingComma": "es5",
     "useTabs": false,
     "semi": false
+  },
+  "codegenConfig": {
+    "name": "NitroAnglemateDetectorSpec",
+    "type": "modules",
+    "jsSrcsDir": "./src",
+    "android": {
+      "javaPackageName": "com.margelo.nitro.anglematedetector"
+    }
   }
 }

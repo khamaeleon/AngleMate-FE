@@ -10,6 +10,7 @@
     "android": "expo run:android",
     "web": "expo start --web",
     "web:prepare": "setup-skia-web public",
+    "apk": "node scripts/build-apk.mjs",
     "typecheck": "tsc --noEmit",
     "test": "tsc -p tsconfig.test.json && node --test \".test-dist/**/*.test.js\""
   },
