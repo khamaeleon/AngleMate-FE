@@ -34,7 +34,7 @@ export function TemplateCard({ template, width, caption, showTip, onPress }: Pro
 }
 
 const styles = StyleSheet.create({
-  photo: { borderRadius: 12, overflow: 'hidden', backgroundColor: colors.surfaceHigh },
+  photo: { borderRadius: 16, overflow: 'hidden', backgroundColor: colors.surfaceHigh },
   name: { color: colors.text, fontSize: 14, fontWeight: '600', marginTop: 6 },
   caption: { color: colors.accent, fontSize: 12, fontWeight: '600' },
   tip: { color: colors.textDim, fontSize: 12, lineHeight: 16, marginTop: 2 },
