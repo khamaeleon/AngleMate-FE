@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppData } from '../app/AppData';
 import { useLang } from '../app/Lang';
 import { dailyPick } from '../core/daily';
 import { resolveTemplates } from '../core/history';
+import { searchTemplates } from '../core/search';
 import type { Template } from '../core/types';
 import { GuideThumb } from '../overlay/GuideThumb';
 import { exampleSources, exampleThumb } from '../templates/exampleSources';
@@ -23,6 +24,9 @@ export function HomeScreen() {
   const { templates, categories, history, select, setTab } = useAppData();
   const { t, pick } = useLang();
   const [cat, setCat] = useState(ALL);
+  /** null 이면 검색 안 하는 중 */
+  const [query, setQuery] = useState<string | null>(null);
+  const results = useMemo(() => (query ? searchTemplates(templates, query) : []), [templates, query]);
 
   const recent = resolveTemplates(history.recent, templates);
   const today = useMemo(() => dailyPick(templates, new Date()), [templates]);
@@ -43,53 +47,103 @@ export function HomeScreen() {
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 32 }}>
-      <View style={styles.brand}>
-        <Image source={require('../../assets/icon.png')} style={styles.logo} />
-        <Text style={styles.brandName}>AngleMate</Text>
-      </View>
-      <Text style={styles.title}>{t('home.greeting')}</Text>
-      <Text style={styles.subtitle}>{t('home.subtitle')}</Text>
-
-      {today ? <Hero template={today} width={heroW} height={heroH} onPress={() => open(today)} /> : null}
-
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-        {chips.map((c) => {
-          const on = c.id === cat;
-          return (
-            <Pressable
-              key={c.id}
-              onPress={() => setCat(c.id)}
-              style={[styles.chip, on && styles.chipOn]}
-              accessibilityRole="button"
-              accessibilityState={{ selected: on }}
-            >
-              <Text style={[styles.chipText, on && styles.chipTextOn]}>{c.name}</Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-
-      {recent.length > 0 ? (
-        <>
-          <Text style={styles.section}>{t('home.recent')}</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-            {recent.map((x, i) => (
-              <RecentItem key={x.id} template={x} first={i === 0} onPress={() => open(x)} />
-            ))}
-          </ScrollView>
-        </>
-      ) : null}
-
-      {shown.map((s) => (
-        <View key={s.id}>
-          <Text style={styles.section}>{s.name}</Text>
-          <View style={styles.grid}>
-            {s.items.map((x) => (
-              <TemplateCard key={x.id} template={x} width={colW} showTip onPress={() => open(x)} />
-            ))}
+      {query === null ? (
+        <View style={styles.header}>
+          <View style={styles.brand}>
+            <Image source={require('../../assets/icon.png')} style={styles.logo} />
+            <Text style={styles.brandName}>AngleMate</Text>
           </View>
+          <Pressable
+            onPress={() => setQuery('')}
+            style={styles.iconButton}
+            accessibilityRole="button"
+            accessibilityLabel={t('home.search')}
+          >
+            <Ionicons name="search" size={20} color={colors.text} />
+          </Pressable>
         </View>
-      ))}
+      ) : (
+        <View style={styles.header}>
+          <View style={styles.searchBox}>
+            <Ionicons name="search" size={18} color={colors.textDim} />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              autoFocus
+              placeholder={t('home.searchPlaceholder')}
+              placeholderTextColor={colors.textDim}
+              returnKeyType="search"
+              autoCorrect={false}
+              accessibilityLabel={t('home.search')}
+              style={styles.searchInput}
+            />
+          </View>
+          <Pressable onPress={() => setQuery(null)} style={styles.cancel} accessibilityRole="button">
+            <Text style={styles.cancelText}>{t('home.searchCancel')}</Text>
+          </Pressable>
+        </View>
+      )}
+
+      {query !== null ? (
+        query.trim() === '' ? null : results.length === 0 ? (
+          <Text style={styles.empty}>{t('home.searchEmpty', { q: query.trim() })}</Text>
+        ) : (
+          <>
+            <Text style={styles.count}>{t('home.searchCount', { n: results.length })}</Text>
+            <View style={styles.grid}>
+              {results.map((x) => (
+                <TemplateCard key={x.id} template={x} width={colW} showTip onPress={() => open(x)} />
+              ))}
+            </View>
+          </>
+        )
+      ) : (
+        <>
+          <Text style={styles.title}>{t('home.greeting')}</Text>
+          <Text style={styles.subtitle}>{t('home.subtitle')}</Text>
+
+          {today ? <Hero template={today} width={heroW} height={heroH} onPress={() => open(today)} /> : null}
+
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+            {chips.map((c) => {
+              const on = c.id === cat;
+              return (
+                <Pressable
+                  key={c.id}
+                  onPress={() => setCat(c.id)}
+                  style={[styles.chip, on && styles.chipOn]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
+                >
+                  <Text style={[styles.chipText, on && styles.chipTextOn]}>{c.name}</Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+
+          {recent.length > 0 ? (
+            <>
+              <Text style={styles.section}>{t('home.recent')}</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+                {recent.map((x, i) => (
+                  <RecentItem key={x.id} template={x} first={i === 0} onPress={() => open(x)} />
+                ))}
+              </ScrollView>
+            </>
+          ) : null}
+
+          {shown.map((s) => (
+            <View key={s.id}>
+              <Text style={styles.section}>{s.name}</Text>
+              <View style={styles.grid}>
+                {s.items.map((x) => (
+                  <TemplateCard key={x.id} template={x} width={colW} showTip onPress={() => open(x)} />
+                ))}
+              </View>
+            </View>
+          ))}
+        </>
+      )}
     </ScrollView>
   );
 }
@@ -143,7 +197,31 @@ function RecentItem({ template, first, onPress }: { template: Template; first: b
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: PAD, height: 44 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: PAD, height: 48 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  iconButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  searchBox: {
+    flex: 1,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: colors.surface,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+  },
+  searchInput: { flex: 1, color: colors.text, fontSize: 15, paddingVertical: 0 },
+  cancel: { height: 44, justifyContent: 'center', paddingLeft: 4 },
+  cancelText: { color: colors.accent, fontSize: 15, fontWeight: '600' },
+  count: { color: colors.textDim, fontSize: 13, paddingHorizontal: PAD, marginTop: 16, marginBottom: 12 },
+  empty: { color: colors.textDim, fontSize: 14, textAlign: 'center', marginTop: 48, paddingHorizontal: PAD },
   logo: { width: 28, height: 28, borderRadius: 8 },
   brandName: { color: colors.text, fontSize: 17, fontWeight: '700' },
   title: { color: colors.text, fontSize: 24, lineHeight: 32, fontWeight: '800', paddingHorizontal: PAD, marginTop: 14 },
